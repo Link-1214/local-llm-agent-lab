@@ -1,0 +1,56 @@
+{
+  "name": "hard_orders",
+  "title": "[어려움] 생활용품 매장 주문 (표 3개)",
+  "description": "Three tables that must be joined, dates stored as 8-digit numbers, numeric store and order IDs, prices in won but discounts in thousands of won, three planted events.",
+  "seed": 303,
+  "start_date": "2026-06-29",
+  "days": 140,
+  "tables": [
+    {
+      "name": "products",
+      "title": "상품",
+      "kind": "dimension",
+      "rows": 60,
+      "columns": [
+        {"name": "상품코드", "kind": "id", "prefix": "P", "start": 1001},
+        {"name": "상품군", "kind": "category", "values": {"주방": 0.3, "욕실": 0.2, "수납": 0.25, "침구": 0.15, "소형가전": 0.1}},
+        {"name": "브랜드", "kind": "category", "values": {"자체": 0.5, "A사": 0.2, "B사": 0.2, "C사": 0.1}},
+        {"name": "정가_원", "kind": "number", "distribution": "lognormal", "mean": 30000, "sd": 20000, "min": 3000, "max": 400000, "decimals": 0,
+         "factor_by": {"column": "상품군", "factors": {"소형가전": 4.0, "침구": 2.0}}}
+      ]
+    },
+    {
+      "name": "stores",
+      "title": "매장",
+      "kind": "dimension",
+      "rows": 12,
+      "columns": [
+        {"name": "지점코드", "kind": "id", "prefix": "", "start": 11},
+        {"name": "권역", "kind": "category", "values": {"수도권": 0.5, "충청": 0.15, "영남": 0.2, "호남": 0.15}},
+        {"name": "매장형태", "kind": "category", "values": {"대형": 0.25, "중형": 0.5, "소형": 0.25}}
+      ]
+    },
+    {
+      "name": "orders",
+      "title": "주문",
+      "kind": "fact",
+      "daily": {"base": 600, "weekday_factors": [0.85, 0.85, 0.9, 0.95, 1.1, 1.35, 1.2], "trend_percent_per_week": -0.3, "noise_percent": 8},
+      "date_column": {"name": "주문일", "format": "%Y%m%d"},
+      "columns": [
+        {"name": "주문번호", "kind": "id", "prefix": "", "start": 5000001},
+        {"name": "지점코드", "kind": "ref", "table": "stores", "column": "지점코드"},
+        {"name": "상품코드", "kind": "ref", "table": "products", "column": "상품코드"},
+        {"name": "수량", "kind": "number", "distribution": "lognormal", "mean": 1.6, "sd": 1.0, "min": 1, "max": 30, "decimals": 0},
+        {"name": "할인액_천원", "kind": "number", "distribution": "lognormal", "mean": 3.5, "sd": 3.0, "min": 0, "max": 200, "decimals": 1, "null_percent": 20},
+        {"name": "결제수단", "kind": "category", "values": {"카드": 0.7, "간편결제": 0.22, "현금": 0.08}},
+        {"name": "배송소요일", "kind": "number", "mean": 2.1, "sd": 0.9, "min": 0, "max": 10, "decimals": 0}
+      ]
+    }
+  ],
+  "events": [
+    {"id": "E1", "title": "상품 P1023 일주일 특가로 주문 5배", "kind": "volume", "table": "orders", "start": "2026-08-03", "days": 7, "filter": {"상품코드": "P1023"}, "factor": 5.0},
+    {"id": "E2", "title": "17번 지점 POS 장애로 3일간 주문 기록 없음", "kind": "drop", "table": "orders", "start": "2026-09-09", "days": 3, "filter": {"지점코드": "17"}, "percent": 100},
+    {"id": "E3", "title": "물류센터 문제로 5일간 배송소요일 1.8배", "kind": "metric", "table": "orders", "column": "배송소요일", "start": "2026-10-12", "days": 5, "filter": {}, "factor": 1.8}
+  ],
+  "forecast": {"table": "orders", "holdout_days": 14}
+}

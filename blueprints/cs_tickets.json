@@ -1,0 +1,50 @@
+{
+  "name": "cs_tickets",
+  "title": "[보통] 온라인몰 CS 상담 티켓",
+  "description": "Korean column names, non-ISO datetime text, numeric agent IDs that must not be summed, many blank satisfaction scores, a dimension table, three planted events.",
+  "seed": 202,
+  "start_date": "2026-07-06",
+  "days": 126,
+  "tables": [
+    {
+      "name": "agents",
+      "title": "상담원",
+      "kind": "dimension",
+      "rows": 40,
+      "columns": [
+        {"name": "상담원ID", "kind": "id", "prefix": "", "start": 1001},
+        {"name": "팀", "kind": "category", "values": {"1팀": 0.3, "2팀": 0.3, "3팀": 0.25, "야간팀": 0.15}},
+        {"name": "입사구분", "kind": "category", "values": {"기존": 0.85, "신규": 0.15}}
+      ]
+    },
+    {
+      "name": "tickets",
+      "title": "상담 티켓",
+      "kind": "fact",
+      "daily": {"base": 380, "weekday_factors": [1.25, 1.1, 1.0, 1.0, 1.05, 0.55, 0.45], "trend_percent_per_week": 0.5, "noise_percent": 7},
+      "date_column": {"name": "접수일시", "format": "%Y.%m.%d %H:%M"},
+      "columns": [
+        {"name": "티켓번호", "kind": "id", "prefix": "CS-", "start": 260001},
+        {"name": "채널", "kind": "category", "values": {"전화": 0.45, "채팅": 0.4, "이메일": 0.15}},
+        {"name": "문의유형", "kind": "category", "values": {"배송": 0.38, "교환반품": 0.22, "결제": 0.12, "회원정보": 0.1, "상품문의": 0.18}},
+        {"name": "상담원ID", "kind": "ref", "table": "agents", "column": "상담원ID"},
+        {"name": "처리시간_분", "kind": "number", "distribution": "lognormal", "mean": 9, "sd": 5, "min": 1, "max": 90, "decimals": 1,
+         "factor_by": {"column": "채널", "factors": {"전화": 1.0, "채팅": 1.4, "이메일": 2.2}}},
+        {"name": "만족도", "kind": "number", "mean": 4.1, "sd": 0.8, "min": 1, "max": 5, "decimals": 0, "null_percent": 55},
+        {"name": "제목", "kind": "text", "samples_by": {"column": "문의유형", "samples": {
+          "배송": ["배송이 아직 안 왔어요", "배송 조회가 안 됩니다", "다른 주소로 배송됐어요", "배송 예정일 문의", "부분 배송 문의"],
+          "교환반품": ["사이즈 교환 원해요", "반품 접수 방법", "반품 회수가 안 와요", "불량품 교환 요청"],
+          "결제": ["결제가 두 번 됐어요", "결제 오류로 주문 실패", "카드 결제 취소 문의", "포인트 결제 문의"],
+          "회원정보": ["비밀번호 재설정", "휴대폰 번호 변경", "회원 탈퇴 문의"],
+          "상품문의": ["재입고 일정 문의", "상품 사이즈 문의", "정품 여부 문의", "사용법 문의"]
+        }}}
+      ]
+    }
+  ],
+  "events": [
+    {"id": "E1", "title": "결제 시스템 장애로 결제 문의 하루 4배", "kind": "volume", "table": "tickets", "start": "2026-08-18", "days": 1, "filter": {"문의유형": "결제"}, "factor": 4.0},
+    {"id": "E2", "title": "상담원 1007 처리시간 2주간 1.7배(교육 미흡)", "kind": "metric", "table": "tickets", "column": "처리시간_분", "start": "2026-09-14", "days": 14, "filter": {"상담원ID": "1007"}, "factor": 1.7},
+    {"id": "E3", "title": "채팅 상담 기록 하루 수집 누락", "kind": "drop", "table": "tickets", "start": "2026-10-08", "days": 1, "filter": {"채널": "채팅"}, "percent": 100}
+  ],
+  "forecast": {"table": "tickets", "holdout_days": 14}
+}
