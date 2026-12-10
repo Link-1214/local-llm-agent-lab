@@ -4,3 +4,4 @@ __pycache__/
 runtime/
 data/
 dist/
+docs/overview.html
