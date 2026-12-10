@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import csv
 from dataclasses import dataclass
+from functools import lru_cache
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -92,9 +93,15 @@ def parse_date(value: Any) -> date | None:
         value = str(value)
     if not isinstance(value, str):
         return None
+    return _parse_date_text(value)
+
+
+@lru_cache(maxsize=200_000)
+def _parse_date_text(text: str) -> date | None:
+    # 같은 날짜 글자가 수만 번 반복되므로 결과를 기억한다(hard_orders 집계 1회 5.5초 → 대폭 단축).
     for date_format in DATE_FORMATS:
         try:
-            return datetime.strptime(value.strip(), date_format).date()
+            return datetime.strptime(text.strip(), date_format).date()
         except ValueError:
             continue
     return None

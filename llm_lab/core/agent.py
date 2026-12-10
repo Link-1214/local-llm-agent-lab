@@ -8,6 +8,8 @@ Local LLM Lab - Agent Loop Helpers
 중요 정책:
 - 수정 요청은 앞 대화 뒤에 덧붙인다. 앞부분이 그대로라 서버가 입력을 재사용해 다시 읽지 않는다(00_speed.md).
 - 횟수 상한을 넘기면 실패를 숨기지 않고 ok=False로 돌려준다. 앱은 코드 기본값으로 대체하고 그 사실을 기록한다.
+- 다시 물을 때는 seed와 온도를 조금씩 바꾼다. 같은 seed·온도면 작은 모델이 같은 답을 그대로 되풀이했다(앱 3개 실측).
+- stop_on_repeat=True면 지적을 받고도 글자 하나 다르지 않은 답이 올 때 더 묻지 않고 멈춘다(기본 꺼짐, 앱별로 켬).
 """
 
 from __future__ import annotations
@@ -94,15 +96,20 @@ def ask_json(
     max_attempts: int = 3,
     max_tokens: int = 600,
     temperature: float = 0.2,
+    stop_on_repeat: bool = False,
 ) -> AskResult:
     """Ask for schema-shaped JSON, check it with code, and feed issues back until it passes."""
     conversation = list(messages)
     issues: list[str] = []
     data: Any = None
     started = time.perf_counter()
+    previous_text: str | None = None
     for attempt in range(1, max_attempts + 1):
+        attempt_temperature = min(0.8, temperature + 0.2 * (attempt - 1))
         try:
-            reply = llm.chat(conversation, schema=schema, max_tokens=max_tokens, temperature=temperature)
+            reply = llm.chat(
+                conversation, schema=schema, max_tokens=max_tokens, temperature=attempt_temperature, seed=7 + attempt
+            )
         except LLMError as error:
             issues = [error.user_message]
             log.record(f"{step}.error", attempt=attempt, error=error.user_message, detail=error.detail)
@@ -114,13 +121,17 @@ def ask_json(
         if not issues:
             return AskResult(data=data, ok=True, attempts=attempt, llm_seconds=round(time.perf_counter() - started, 2))
         log.record(f"{step}.issues", attempt=attempt, issues=issues)
+        if stop_on_repeat and reply.text == previous_text:
+            log.record(f"{step}.repeated", attempt=attempt, note="지적을 받고도 같은 답을 되풀이해 멈춤")
+            break
+        previous_text = reply.text
         conversation = conversation + [
             {"role": "assistant", "content": reply.text},
             {"role": "user", "content": "다음 문제를 고쳐 전체 JSON을 다시 쓰세요.\n" + "\n".join(f"{number}. {issue}" for number, issue in enumerate(issues, start=1))},
         ]
-    log.record(f"{step}.gave_up", attempts=max_attempts, issues=issues)
+    log.record(f"{step}.gave_up", attempts=attempt, issues=issues)
     return AskResult(
-        data=data, ok=False, attempts=max_attempts, issues=issues, llm_seconds=round(time.perf_counter() - started, 2)
+        data=data, ok=False, attempts=attempt, issues=issues, llm_seconds=round(time.perf_counter() - started, 2)
     )
 
 

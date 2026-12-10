@@ -1,0 +1,148 @@
+{
+  "name": "warehouse_outbound",
+  "title": "[LLM 초안] 물류센터 일별 출고 데이터",
+  "description": "로컬 LLM(Qwen3.5-2B-Q4_K_M.gguf) 초안. 주제: 물류센터 일별 출고 데이터",
+  "seed": 7761,
+  "start_date": "2026-01-05",
+  "days": 120,
+  "tables": [
+    {
+      "name": "shipments",
+      "title": "물류센터 일별 출고 데이터",
+      "kind": "fact",
+      "daily": {
+        "base": 500,
+        "weekday_factors": [
+          1.1,
+          1.05,
+          1.0,
+          1.0,
+          1.05,
+          0.6,
+          0.5
+        ],
+        "trend_percent_per_week": 0.3,
+        "noise_percent": 8
+      },
+      "date_column": {
+        "name": "출고일시",
+        "format": "%Y-%m-%d %H:%M"
+      },
+      "columns": [
+        {
+          "name": "출고번호",
+          "kind": "id",
+          "prefix": "SHI-",
+          "start": 100001
+        },
+        {
+          "name": "센터",
+          "kind": "category",
+          "values": {
+            "서울": 15,
+            "부산": 12,
+            "인천": 10,
+            "대구": 8,
+            "광주": 7,
+            "대전": 6
+          }
+        },
+        {
+          "name": "상품군",
+          "kind": "category",
+          "values": {
+            "전자제품": 15,
+            "가정용 가전": 10,
+            "식품류": 8,
+            "화장품": 7,
+            "의류류": 6,
+            "가정용품": 5
+          }
+        },
+        {
+          "name": "상태",
+          "kind": "category",
+          "values": {
+            "출고 완료": 85,
+            "출고 대기": 10,
+            "수출 완료": 5,
+            "수출 중": 3,
+            "수출 미완료": 2,
+            "출고 취소": 1
+          }
+        },
+        {
+          "name": "수량",
+          "kind": "number",
+          "mean": 1200,
+          "sd": 250,
+          "min": 800,
+          "max": 1800,
+          "decimals": 0,
+          "distribution": "normal"
+        },
+        {
+          "name": "금액",
+          "kind": "number",
+          "mean": 1250000,
+          "sd": 450000,
+          "min": 800000,
+          "max": 2100000,
+          "decimals": 0,
+          "distribution": "normal"
+        },
+        {
+          "name": "수출량",
+          "kind": "number",
+          "mean": 120.5,
+          "sd": 45.2,
+          "min": 80,
+          "max": 250,
+          "decimals": 0,
+          "distribution": "normal"
+        },
+        {
+          "name": "메모",
+          "kind": "text",
+          "samples": [
+            "출고 완료",
+            "배송 중",
+            "재고 부족",
+            "수출 완료",
+            "재고 부족"
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "E1",
+      "title": "B센터 105 일 동안 출고량 2 배 증가",
+      "kind": "volume",
+      "table": "shipments",
+      "start": "2026-01-12",
+      "days": 10,
+      "filter": {
+        "센터": "B센터"
+      },
+      "factor": 2.0
+    },
+    {
+      "id": "E2",
+      "title": "A센터 120 일 동안 출고량 0.9 배 감소",
+      "kind": "volume",
+      "table": "shipments",
+      "start": "2026-04-21",
+      "days": 14,
+      "filter": {
+        "센터": "A센터"
+      },
+      "factor": 0.9
+    }
+  ],
+  "forecast": {
+    "table": "shipments",
+    "holdout_days": 14
+  }
+}

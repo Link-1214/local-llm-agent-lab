@@ -1,0 +1,156 @@
+{
+  "name": "warehouse_daily_outbound",
+  "title": "[LLM 초안] 물류센터 일별 출고 데이터",
+  "description": "로컬 LLM(Qwen3.5-4B-Q4_K_M.gguf) 초안. 주제: 물류센터 일별 출고 데이터",
+  "seed": 7761,
+  "start_date": "2026-01-05",
+  "days": 120,
+  "tables": [
+    {
+      "name": "shipments",
+      "title": "물류센터 일별 출고 데이터",
+      "kind": "fact",
+      "daily": {
+        "base": 500,
+        "weekday_factors": [
+          1.1,
+          1.05,
+          1.0,
+          1.0,
+          1.05,
+          0.6,
+          0.5
+        ],
+        "trend_percent_per_week": 0.3,
+        "noise_percent": 8
+      },
+      "date_column": {
+        "name": "출고일시",
+        "format": "%Y-%m-%d %H:%M"
+      },
+      "columns": [
+        {
+          "name": "출고번호",
+          "kind": "id",
+          "prefix": "SHI-",
+          "start": 100001
+        },
+        {
+          "name": "물류센터",
+          "kind": "category",
+          "values": {
+            "A센터": 100,
+            "B센터": 80,
+            "C센터": 60,
+            "D센터": 40,
+            "E센터": 20
+          }
+        },
+        {
+          "name": "상품군",
+          "kind": "category",
+          "values": {
+            "전자제품": 40,
+            "가전제품": 25,
+            "의류": 15,
+            "식품": 10,
+            "잡화": 10
+          }
+        },
+        {
+          "name": "배송상태",
+          "kind": "category",
+          "values": {
+            "완료": 85,
+            "배송중": 10,
+            "지연": 3,
+            "취소": 2
+          }
+        },
+        {
+          "name": "출고수량",
+          "kind": "number",
+          "mean": 150,
+          "sd": 45,
+          "min": 30,
+          "max": 350,
+          "decimals": 0,
+          "distribution": "normal"
+        },
+        {
+          "name": "총금액",
+          "kind": "number",
+          "mean": 150000,
+          "sd": 45000,
+          "min": 80000,
+          "max": 250000,
+          "decimals": 0,
+          "distribution": "normal"
+        },
+        {
+          "name": "평균가액",
+          "kind": "number",
+          "mean": 12500,
+          "sd": 3200,
+          "min": 5800,
+          "max": 22400,
+          "decimals": 0,
+          "distribution": "normal"
+        },
+        {
+          "name": "비고",
+          "kind": "text",
+          "samples": [
+            "배송 지연으로 고객 문의",
+            "재고 부족으로 출고 취소",
+            "품질 불량으로 반품 처리",
+            "택배사 오류로 재배송",
+            "환불 요청으로 출고 취소"
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "E1",
+      "title": "전자제품 출고량 급증",
+      "kind": "volume",
+      "table": "shipments",
+      "start": "2026-01-20",
+      "days": 5,
+      "filter": {
+        "상품군": "전자제품"
+      },
+      "factor": 3.5
+    },
+    {
+      "id": "E2",
+      "title": "B센터 배송 지연 발생",
+      "kind": "volume",
+      "table": "shipments",
+      "start": "2026-02-16",
+      "days": 8,
+      "filter": {
+        "물류센터": "B센터"
+      },
+      "factor": 2.8
+    },
+    {
+      "id": "E3",
+      "title": "식품 출고 데이터 일부 누락",
+      "kind": "drop",
+      "table": "shipments",
+      "start": "2026-03-24",
+      "days": 4,
+      "filter": {
+        "상품군": "식품"
+      },
+      "percent": 100
+    }
+  ],
+  "forecast": {
+    "table": "shipments",
+    "holdout_days": 14
+  }
+}

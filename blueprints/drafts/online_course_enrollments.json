@@ -1,0 +1,156 @@
+{
+  "name": "online_course_enrollments",
+  "title": "[LLM 초안] 온라인 강의 수강 기록",
+  "description": "로컬 LLM(Qwen3.5-4B-Q4_K_M.gguf) 초안. 주제: 온라인 강의 플랫폼 수강 기록",
+  "seed": 30556,
+  "start_date": "2026-01-05",
+  "days": 120,
+  "tables": [
+    {
+      "name": "course_enrollments",
+      "title": "온라인 강의 수강 기록",
+      "kind": "fact",
+      "daily": {
+        "base": 500,
+        "weekday_factors": [
+          1.1,
+          1.05,
+          1.0,
+          1.0,
+          1.05,
+          0.6,
+          0.5
+        ],
+        "trend_percent_per_week": 0.3,
+        "noise_percent": 8
+      },
+      "date_column": {
+        "name": "강의일시",
+        "format": "%Y-%m-%d %H:%M"
+      },
+      "columns": [
+        {
+          "name": "강의코드",
+          "kind": "id",
+          "prefix": "COU-",
+          "start": 100001
+        },
+        {
+          "name": "강의 카테고리",
+          "kind": "category",
+          "values": {
+            "프로그래밍": 45,
+            "비즈니스": 25,
+            "디자인": 15,
+            "언어": 10,
+            "건강": 5
+          }
+        },
+        {
+          "name": "수강인 유형",
+          "kind": "category",
+          "values": {
+            "일반 사용자": 60,
+            "기업 회원": 25,
+            "학생": 10,
+            "무료 체험": 5
+          }
+        },
+        {
+          "name": "학습 단계",
+          "kind": "category",
+          "values": {
+            "초급": 45,
+            "중급": 35,
+            "고급": 15,
+            "심화": 5
+          }
+        },
+        {
+          "name": "수강인 수",
+          "kind": "number",
+          "mean": 15.3,
+          "sd": 4.2,
+          "min": 2,
+          "max": 45,
+          "decimals": 1,
+          "distribution": "normal"
+        },
+        {
+          "name": "평균 학습 시간",
+          "kind": "number",
+          "mean": 45.5,
+          "sd": 12.3,
+          "min": 15,
+          "max": 90,
+          "decimals": 1,
+          "distribution": "normal"
+        },
+        {
+          "name": "완료율",
+          "kind": "number",
+          "mean": 85.5,
+          "sd": 12.3,
+          "min": 45,
+          "max": 120,
+          "decimals": 1,
+          "distribution": "normal"
+        },
+        {
+          "name": "피드백 요약",
+          "kind": "text",
+          "samples": [
+            "강의 내용이 매우 명확하고 이해하기 쉬웠습니다.",
+            "실무에 바로 적용할 수 있는 실용적인 강의였습니다.",
+            "강사님의 설명이 너무 빠르니 조금 더 천천히 해주세요.",
+            "영상 품질이 좋았으나 자막이 가끔 끊기는 문제가 있었죠",
+            "매우 만족스러운 강의였으며 재수강할 계획입니다."
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "E1",
+      "title": "프로그래밍 강의 수강인 급증",
+      "kind": "volume",
+      "table": "course_enrollments",
+      "start": "2026-02-16",
+      "days": 5,
+      "filter": {
+        "강의 카테고리": "프로그래밍"
+      },
+      "factor": 3.0
+    },
+    {
+      "id": "E2",
+      "title": "비즈니스 강의 평균 학습 시간 급감",
+      "kind": "metric",
+      "table": "course_enrollments",
+      "start": "2026-03-24",
+      "days": 4,
+      "filter": {
+        "강의 카테고리": "비즈니스"
+      },
+      "factor": 0.5,
+      "column": "평균 학습 시간"
+    },
+    {
+      "id": "E3",
+      "title": "초급 학생 수강인 기록 삭제",
+      "kind": "drop",
+      "table": "course_enrollments",
+      "start": "2026-01-20",
+      "days": 10,
+      "filter": {
+        "강의 카테고리": "디자인"
+      },
+      "percent": 100
+    }
+  ],
+  "forecast": {
+    "table": "course_enrollments",
+    "holdout_days": 14
+  }
+}

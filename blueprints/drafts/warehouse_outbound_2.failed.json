@@ -1,0 +1,27 @@
+{
+  "name": "warehouse_outbound",
+  "title": "물류센터 일별 출고 데이터",
+  "table_name": "shipments",
+  "id_column": "출고번호",
+  "date_column": "출고일시",
+  "daily_rows": 500,
+  "weekly_pattern": "평일에 많음",
+  "columns": [
+    {
+      "name": "상품군명",
+      "kind": "text"
+    },
+    {
+      "name": "출고수량",
+      "kind": "number"
+    },
+    {
+      "name": "출고금액",
+      "kind": "number"
+    },
+    {
+      "name": "출고상태",
+      "kind": "text"
+    }
+  ]
+}

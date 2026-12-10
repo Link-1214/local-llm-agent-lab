@@ -1,0 +1,148 @@
+{
+  "name": "online_course_records",
+  "title": "[LLM 초안] 온라인 강의 수강 기록",
+  "description": "로컬 LLM(Qwen3.5-2B-Q4_K_M.gguf) 초안. 주제: 온라인 강의 플랫폼 수강 기록",
+  "seed": 30556,
+  "start_date": "2026-01-05",
+  "days": 120,
+  "tables": [
+    {
+      "name": "online_courses",
+      "title": "온라인 강의 수강 기록",
+      "kind": "fact",
+      "daily": {
+        "base": 500,
+        "weekday_factors": [
+          1.1,
+          1.05,
+          1.0,
+          1.0,
+          1.05,
+          0.6,
+          0.5
+        ],
+        "trend_percent_per_week": 0.3,
+        "noise_percent": 8
+      },
+      "date_column": {
+        "name": "강의일시",
+        "format": "%Y-%m-%d %H:%M"
+      },
+      "columns": [
+        {
+          "name": "강의번호",
+          "kind": "id",
+          "prefix": "ONL-",
+          "start": 100001
+        },
+        {
+          "name": "강의자",
+          "kind": "category",
+          "values": {
+            "강사 A": 25,
+            "강사 B": 20,
+            "강사 C": 15,
+            "강사 D": 10,
+            "강사 E": 10,
+            "강사 F": 5
+          }
+        },
+        {
+          "name": "강의 주제",
+          "kind": "category",
+          "values": {
+            "Python 프로그래밍": 100,
+            "데이터 분석 기초": 80,
+            "웹 개발 실습": 60,
+            "SQL 데이터베이스": 40,
+            "프론트엔드 디자인": 20,
+            "알고리즘 심화": 10
+          }
+        },
+        {
+          "name": "수강 상태",
+          "kind": "category",
+          "values": {
+            "완료": 80,
+            "중단": 10,
+            "진행": 5,
+            "미완료": 5,
+            "지정": 3,
+            "기타": 2
+          }
+        },
+        {
+          "name": "강의 시간",
+          "kind": "number",
+          "mean": 120.5,
+          "sd": 45.3,
+          "min": 45,
+          "max": 240,
+          "decimals": 1,
+          "distribution": "normal"
+        },
+        {
+          "name": "강의료",
+          "kind": "number",
+          "mean": 120.5,
+          "sd": 45.3,
+          "min": 80,
+          "max": 200,
+          "decimals": 1,
+          "distribution": "normal"
+        },
+        {
+          "name": "강의 인원",
+          "kind": "number",
+          "mean": 12.5,
+          "sd": 3.2,
+          "min": 5,
+          "max": 25,
+          "decimals": 0,
+          "distribution": "normal"
+        },
+        {
+          "name": "강의 요약",
+          "kind": "text",
+          "samples": [
+            "강의는 10 분 동안 진행되었으며, 핵심 개념을 명확히",
+            "강의 내용은 실습과 이론을 병행하여 이해를 돕습니다.",
+            "강의자님께서 강조한 부분은 반드시 기억해야 합니다.",
+            "강의 후 퀴즈를 통해 내용을 다시 한번 확인했습니다.",
+            "강의 내용을 바탕으로 다음 주 학습 계획을 세웠습니다."
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "E1",
+      "title": "강사 A 10 일간 건수 1.5 배 증가",
+      "kind": "volume",
+      "table": "online_courses",
+      "start": "2026-01-12",
+      "days": 10,
+      "filter": {
+        "강의자": "강사 A"
+      },
+      "factor": 1.5
+    },
+    {
+      "id": "E2",
+      "title": "강사 B 5 일간 건수 0.6 급감",
+      "kind": "volume",
+      "table": "online_courses",
+      "start": "2026-01-20",
+      "days": 5,
+      "filter": {
+        "강의자": "강사 B"
+      },
+      "factor": 0.6
+    }
+  ],
+  "forecast": {
+    "table": "online_courses",
+    "holdout_days": 14
+  }
+}

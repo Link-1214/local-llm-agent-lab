@@ -55,18 +55,17 @@ def _score_one(run_dir: Path) -> dict[str, Any] | None:
     result_path = run_dir / "result.json"
     if not log_path.exists() or not result_path.exists():
         return None
-    first_line = log_path.read_text(encoding="utf-8").splitlines()[0]
-    start = json.loads(first_line)
+    # 앱마다 result.json 모양이 달라, 시간과 호출 수는 공통 형식인 log.jsonl에서 직접 센다.
+    events = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    start = events[0]
     app_name, dataset_name = start.get("app", ""), start.get("dataset", "")
-    result = json.loads(result_path.read_text(encoding="utf-8"))
-    summary = result.get("summary") or result.get("run") or {}
     row: dict[str, Any] = {
         "run": run_dir.name,
         "app": app_name,
         "dataset": dataset_name,
         "model": start.get("model", ""),
-        "seconds": summary.get("total_seconds", result.get("total_seconds")),
-        "llm_calls": summary.get("llm_calls", result.get("llm_calls")),
+        "seconds": max(float(event.get("t", 0)) for event in events),
+        "llm_calls": sum(1 for event in events if "timings" in event),
         "score": {},
     }
     module_name = f"llm_lab.apps.{app_name}.score"
@@ -86,11 +85,32 @@ def _score_one(run_dir: Path) -> dict[str, Any] | None:
 
 
 def _flat_score(score: dict[str, Any]) -> str:
-    parts = []
-    for key, value in score.items():
-        if isinstance(value, (int, float, str, bool)) or value is None:
-            parts.append(f"{key}={value}")
-    return ", ".join(parts)[:300]
+    """Return the headline metrics of one app score as short Korean text."""
+    if not score:
+        return ""
+    if "error" in score or "note" in score:
+        return str(score.get("error") or score.get("note"))
+    if "role_accuracy" in score:
+        return (
+            f"열 역할 {score.get('role_correct')}/{score.get('role_total')}, "
+            f"사건 드러남 {score.get('events_revealed')}/{score.get('events_total')}"
+            f"(날짜만 {score.get('events_date_only', 0)}), 무관 표시 {score.get('unrelated_flags', 0)}"
+        )
+    if "events_found" in score:
+        return (
+            f"사건 찾음 {score.get('events_found')}/{score.get('events_total')}, 헛발견 {score.get('false_findings')}, "
+            f"확인 안 됨 {score.get('unverified')}, 반복 {score.get('loop_attempts')}"
+        )
+    if "method" in score and isinstance(score["method"], dict):
+        method = score["method"]
+        direct = score.get("llm_direct") or {}
+        naive = score.get("seasonal_naive") or {}
+        return (
+            f"MAPE 고른방법({method.get('label')}) {method.get('mape')}% / "
+            f"LLM 직접 {direct.get('mape')}% / 지난주 복사 {naive.get('mape')}%"
+        )
+    parts = [f"{key}={value}" for key, value in score.items() if isinstance(value, (int, float, bool))]
+    return ", ".join(parts)[:200]
 
 
 def _markdown(rows: list[dict[str, Any]]) -> str:

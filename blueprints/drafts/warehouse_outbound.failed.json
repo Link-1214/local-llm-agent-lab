@@ -1,0 +1,35 @@
+{
+  "name": "warehouse_outbound",
+  "title": "물류센터 일별 출고 데이터",
+  "table_name": "shipment_records",
+  "id_column": "record_id",
+  "date_column": "log_date",
+  "daily_rows": 500,
+  "weekly_pattern": "평일에 많음",
+  "columns": [
+    {
+      "name": "record_id",
+      "kind": "text"
+    },
+    {
+      "name": "log_date",
+      "kind": "text"
+    },
+    {
+      "name": "product_category",
+      "kind": "category"
+    },
+    {
+      "name": "quantity",
+      "kind": "number"
+    },
+    {
+      "name": "amount",
+      "kind": "number"
+    },
+    {
+      "name": "status",
+      "kind": "text"
+    }
+  ]
+}
