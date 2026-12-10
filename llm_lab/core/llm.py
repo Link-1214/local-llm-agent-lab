@@ -15,6 +15,7 @@ Local LLM Lab - Local LLM Server and Client
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import time
 import urllib.error
@@ -26,7 +27,7 @@ from typing import Any
 from llm_lab.errors import LLMError
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-RUNTIME_DIR = PROJECT_ROOT / "runtime"
+RUNTIME_DIR = Path(os.environ.get("LLM_LAB_RUNTIME", PROJECT_ROOT / "runtime"))
 DEFAULT_PORT = 8091
 HEALTH_TIMEOUT_SECONDS = 180
 
@@ -65,6 +66,15 @@ def list_models() -> list[Path]:
     """Return GGUF model files under runtime/models (first shard only for split models)."""
     models = sorted((RUNTIME_DIR / "models").glob("*.gguf"))
     return [path for path in models if "-of-" not in path.name or "-00001-of-" in path.name]
+
+
+def find_model(hint: str) -> Path:
+    """Return the one model under runtime/models whose file name contains hint (e.g. "4B")."""
+    matches = [path for path in list_models() if hint.lower() in path.name.lower()]
+    if len(matches) != 1:
+        names = ", ".join(path.name for path in list_models()) or "(없음)"
+        raise LLMError(f"모델 '{hint}'를 하나로 고를 수 없습니다. 있는 모델: {names}")
+    return matches[0]
 
 
 class LlamaServer:
