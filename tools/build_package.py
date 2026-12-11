@@ -34,6 +34,8 @@ SPLIT_THRESHOLD_BYTES = 1_900 * 1024 * 1024
 SPLIT_MAX_SIZE = "1800M"
 INCLUDE_PATHS = ("llm_lab", "blueprints", "tools", "tests", "docs", "guide", "licenses", "start.bat", "START_HERE.md")
 EXCLUDE_PARTS = {"__pycache__", "drafts", ".git", ".claude"}
+# 이 PC의 runs/를 가리키는 링크가 든 생성 페이지는 넣지 않는다. 받는 쪽은 메뉴 11번으로 다시 만든다.
+EXCLUDE_FILES = {"docs/overview.html", "slides/deck.html"}
 CHUNK_BYTES = 8 * 1024 * 1024
 
 
@@ -102,7 +104,8 @@ def _build_core_zip(out_dir: Path, version: str, model_assets: list[Path]) -> Pa
                 archive.write(source, f"{root_name}/{relative}")
             elif source.is_dir():
                 for path in sorted(source.rglob("*")):
-                    if path.is_file() and not EXCLUDE_PARTS & set(path.relative_to(PROJECT_ROOT).parts):
+                    relative_path = path.relative_to(PROJECT_ROOT)
+                    if path.is_file() and not EXCLUDE_PARTS & set(relative_path.parts) and relative_path.as_posix() not in EXCLUDE_FILES:
                         archive.write(path, f"{root_name}/{path.relative_to(PROJECT_ROOT).as_posix()}")
         for runtime_part in ("python", "llama"):
             for path in sorted((RUNTIME_DIR / runtime_part).rglob("*")):

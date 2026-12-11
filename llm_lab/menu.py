@@ -46,6 +46,8 @@ def main() -> int:
             " 7. 속도 측정 (모델별)\n"
             " 8. 채점표 만들기\n"
             " 9. 패키지 점검 (모델 파일 체크섬)\n"
+            "10. VOC 분류 + 하이브리드 라우터 (2B → 4B → 클라우드 비용 계산)\n"
+            "11. 개요 페이지 · 발표 슬라이드 다시 만들기 (지금까지 결과로)\n"
             " 0. 끝내기"
         )
         choice = input("번호: ").strip()
@@ -71,8 +73,34 @@ def main() -> int:
             _run(["tools/scoreboard.py"], open_result=True)
         elif choice == "9":
             _run(["tools/verify_package.py"])
+        elif choice == "10":
+            _run_voc()
+        elif choice == "11":
+            _run(["tools/build_overview.py"])
+            _run(["tools/build_slides.py", "--machine", "이 노트북 CPU"])
+            for page in (PROJECT_ROOT / "docs" / "overview.html", PROJECT_ROOT / "slides" / "deck.html"):
+                if page.exists():
+                    print(f"열기: {page}")
+                    webbrowser.open(page.resolve().as_uri())
         else:
             print("목록에 있는 번호를 입력해 주세요.")
+
+
+def _run_voc() -> None:
+    voc_dir = DATA_DIR / "voc_tickets"
+    if not (voc_dir / "input").is_dir():
+        print("VOC 데이터를 먼저 만듭니다.")
+        _run(["-m", "llm_lab.datagen", "make", "blueprints/voc_tickets.json"])
+    print(" 1. 단계 넘기기 (2B → 4B → 클라우드, 코드 규칙)  2. 전부 2B  3. 전부 4B")
+    route = {"1": "cascade", "2": "local-2B", "3": "local-4B"}.get(input("경로 번호 (Enter = 1): ").strip() or "1", "cascade")
+    limit = input("문의 몇 건? (Enter = 50, 4B는 1건에 약 4초 이상) : ").strip() or "50"
+    if not limit.isdigit():
+        print("숫자를 입력해 주세요.")
+        return
+    arguments = ["-m", "llm_lab.apps.voc", "--data", "data/voc_tickets", "--route", route, "--limit", limit]
+    if route == "cascade":
+        arguments += ["--signal", "rule"]
+    _run(arguments, open_result=True)
 
 
 def _make_preset_data() -> None:
