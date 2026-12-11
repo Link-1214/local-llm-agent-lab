@@ -3,7 +3,8 @@ Local LLM Lab - 사내 반입 패키지 만들기 (D-009)
 
 역할:
 - GitHub Release에 올릴 파일들을 dist/<버전>/에 만든다.
-  - `local-llm-lab-<버전>-core.zip`: 코드·문서·기본 설계도·내장 Python·llama.cpp CPU판·라이선스
+  - `local-llm-lab-<버전>-creator.zip`: 제작자·진행자용. 코드·문서·기본 설계도·내장 Python·llama.cpp CPU판·라이선스·진행 대본
+  - `local-llm-lab-<버전>-learner.zip`: 실습자용. 위에서 진행 대본(guide/PLAYBOOK.md)을 빼고 START_HERE의 진행자 절을 지운 판
   - 모델 파일: 2GiB에 가까운 모델은 llama-gguf-split으로 나눈 조각들(.gguf). 나머지는 그대로.
   - `SHA256SUMS.txt`: 올릴 파일 전부의 체크섬
   - `RELEASE_NOTES.md`: 릴리스 본문 초안(받는 쪽 절차 포함)
@@ -13,7 +14,7 @@ Local LLM Lab - 사내 반입 패키지 만들기 (D-009)
 - data/, runs/, runtime/_dl, blueprints/drafts, git·캐시 폴더는 넣지 않는다(실행 결과와 개인 흔적 제외).
 - 실제 업로드와 사내 전달은 하지 않는다. 그것은 사용자가 한다.
 
-쓰는 법: `python tools/build_package.py --version 0.1.0`
+쓰는 법: `python tools/build_package.py --version 0.1.0` (두 판을 함께 만든다)
 """
 
 from __future__ import annotations
@@ -37,6 +38,9 @@ EXCLUDE_PARTS = {"__pycache__", "drafts", ".git", ".claude"}
 # 이 PC의 runs/를 가리키는 링크가 든 생성 페이지는 넣지 않는다. 받는 쪽은 메뉴 11번으로 다시 만든다.
 EXCLUDE_FILES = {"docs/overview.html", "slides/deck.html"}
 CHUNK_BYTES = 8 * 1024 * 1024
+# 판별로 더 빼는 파일. 실습자용은 진행자 대본을 넣지 않는다.
+EDITION_EXCLUDES = {"creator": set(), "learner": {"guide/PLAYBOOK.md"}}
+FACILITATOR_HEADING = "## 3. 진행자라면"
 
 
 def main() -> int:
@@ -52,8 +56,8 @@ def main() -> int:
     out_dir.mkdir(parents=True)
 
     model_assets = _build_model_assets(out_dir, arguments.models)
-    core_zip = _build_core_zip(out_dir, arguments.version, model_assets)
-    assets = [core_zip, *model_assets]
+    edition_zips = [_build_core_zip(out_dir, arguments.version, model_assets, edition=edition) for edition in EDITION_EXCLUDES]
+    assets = [*edition_zips, *model_assets]
     sums_text = "".join(f"{_sha256(path)}  {path.name}\n" for path in assets)
     (out_dir / "SHA256SUMS.txt").write_text(sums_text, encoding="utf-8")
     (out_dir / "RELEASE_NOTES.md").write_text(_release_notes(arguments.version, assets), encoding="utf-8")
@@ -91,21 +95,24 @@ def _build_model_assets(out_dir: Path, hints: list[str] | None) -> list[Path]:
     return assets
 
 
-def _build_core_zip(out_dir: Path, version: str, model_assets: list[Path]) -> Path:
-    zip_path = out_dir / f"local-llm-lab-{version}-core.zip"
+def _build_core_zip(out_dir: Path, version: str, model_assets: list[Path], *, edition: str) -> Path:
+    zip_path = out_dir / f"local-llm-lab-{version}-{edition}.zip"
     root_name = "LocalLLMLab"
     commit = _git_commit()
-    version_text = f"version={version}\nsource_commit={commit}\nbuilt={time.strftime('%Y-%m-%d %H:%M')}\n"
+    version_text = f"version={version}\nedition={edition}\nsource_commit={commit}\nbuilt={time.strftime('%Y-%m-%d %H:%M')}\n"
+    excluded_files = EXCLUDE_FILES | EDITION_EXCLUDES[edition]
     model_sums = "".join(f"{_sha256(path)}  {path.name}\n" for path in model_assets)
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         for relative in INCLUDE_PATHS:
             source = PROJECT_ROOT / relative
-            if source.is_file():
+            if relative == "START_HERE.md" and edition == "learner":
+                archive.writestr(f"{root_name}/{relative}", _learner_start_here(source.read_text(encoding="utf-8")))
+            elif source.is_file():
                 archive.write(source, f"{root_name}/{relative}")
             elif source.is_dir():
                 for path in sorted(source.rglob("*")):
                     relative_path = path.relative_to(PROJECT_ROOT)
-                    if path.is_file() and not EXCLUDE_PARTS & set(relative_path.parts) and relative_path.as_posix() not in EXCLUDE_FILES:
+                    if path.is_file() and not EXCLUDE_PARTS & set(relative_path.parts) and relative_path.as_posix() not in excluded_files:
                         archive.write(path, f"{root_name}/{path.relative_to(PROJECT_ROOT).as_posix()}")
         for runtime_part in ("python", "llama"):
             for path in sorted((RUNTIME_DIR / runtime_part).rglob("*")):
@@ -115,6 +122,18 @@ def _build_core_zip(out_dir: Path, version: str, model_assets: list[Path]) -> Pa
         archive.writestr(f"{root_name}/runtime/models/여기에_모델_파일을_넣으세요.txt", _model_readme(model_assets))
         archive.writestr(f"{root_name}/PACKAGE_VERSION.txt", version_text)
     return zip_path
+
+
+def _learner_start_here(text: str) -> str:
+    """Return START_HERE without the facilitator section, with later sections renumbered."""
+    if FACILITATOR_HEADING not in text:
+        return text
+    head, rest = text.split(FACILITATOR_HEADING, 1)
+    following = rest[rest.index("\n## ") + 1 :] if "\n## " in rest else ""
+    for number in range(4, 10):
+        following = following.replace(f"## {number}. ", f"## {number - 1}. ", 1)
+    following = following.replace("진행 대본(PLAYBOOK.md), ", "")
+    return head + following
 
 
 def _model_readme(model_assets: list[Path]) -> str:
@@ -136,13 +155,18 @@ GPU 없는 Windows 노트북에서 로컬 LLM 에이전트(데이터 공장, 대
 |---|---|
 {rows}
 
+## 어느 ZIP을 받나
+- **`...-learner.zip` (실습자용):** 실습만 하는 분. 앱·데이터 공장·따라하기(guide/README.md)가 들어 있습니다.
+- **`...-creator.zip` (제작자·진행자용):** 실습을 준비하고 진행하는 분. 실습자용 전부 + 진행 대본(`guide\\PLAYBOOK.md`: 사전 준비, 분 단위 대본, 막혔을 때 대처, 예상 질문)
+- 모델 파일은 두 판이 같이 씁니다.
+
 ## 받는 쪽 절차
-1. 위 파일을 모두 한 폴더에 내려받습니다(모델은 쓰려는 것만 받아도 됩니다. 나뉜 조각은 전부).
-2. `...-core.zip`을 풀면 `LocalLLMLab` 폴더가 생깁니다.
+1. ZIP 하나와 모델 파일을 한 폴더에 내려받습니다(모델은 쓰려는 것만 받아도 됩니다. 나뉜 조각은 전부).
+2. ZIP을 풀면 `LocalLLMLab` 폴더가 생깁니다.
 3. 모델 `.gguf` 파일을 `LocalLLMLab\\runtime\\models\\`로 옮깁니다.
 4. `LocalLLMLab\\start.bat`을 실행 → 9번(패키지 점검) → 1번(데이터 만들기) → 4~6번·10번(앱) → 11번(개요·발표 슬라이드).
 
-자세한 내용은 압축 안의 `START_HERE.md`를, 상급자와 함께 진행한다면 `guide\\PLAYBOOK.md`(진행 대본)를 보세요. 체크섬은 `SHA256SUMS.txt`에 있습니다.
+자세한 내용은 압축 안의 `START_HERE.md`를 보세요. 체크섬은 `SHA256SUMS.txt`에 있습니다.
 """
 
 
