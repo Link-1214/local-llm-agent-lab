@@ -129,7 +129,7 @@ def _release_notes(version: str, assets: list[Path]) -> str:
     rows = "\n".join(f"| `{path.name}` | {path.stat().st_size / 1024**2:,.0f} MB |" for path in assets)
     return f"""# 로컬 LLM 실습 패키지 {version}
 
-GPU 없는 Windows 노트북에서 로컬 LLM 에이전트(데이터 공장, 대시보드, 분석, 예측)를 돌려 보는 실습 패키지입니다.
+GPU 없는 Windows 노트북에서 로컬 LLM 에이전트(데이터 공장, 대시보드, 분석, 예측, VOC 분류·하이브리드 라우터)를 돌려 보는 실습 패키지입니다.
 설치와 관리자 권한이 필요 없고, 받은 뒤에는 인터넷 없이 동작합니다. 데이터는 모두 합성 데이터입니다.
 
 | 파일 | 크기 |
@@ -140,9 +140,9 @@ GPU 없는 Windows 노트북에서 로컬 LLM 에이전트(데이터 공장, 대
 1. 위 파일을 모두 한 폴더에 내려받습니다(모델은 쓰려는 것만 받아도 됩니다. 나뉜 조각은 전부).
 2. `...-core.zip`을 풀면 `LocalLLMLab` 폴더가 생깁니다.
 3. 모델 `.gguf` 파일을 `LocalLLMLab\\runtime\\models\\`로 옮깁니다.
-4. `LocalLLMLab\\start.bat`을 실행 → 9번(패키지 점검) → 1번(데이터 만들기) → 4~6번(앱).
+4. `LocalLLMLab\\start.bat`을 실행 → 9번(패키지 점검) → 1번(데이터 만들기) → 4~6번·10번(앱) → 11번(개요·발표 슬라이드).
 
-자세한 내용은 압축 안의 `START_HERE.md`를 보세요. 체크섬은 `SHA256SUMS.txt`에 있습니다.
+자세한 내용은 압축 안의 `START_HERE.md`를, 상급자와 함께 진행한다면 `guide\\PLAYBOOK.md`(진행 대본)를 보세요. 체크섬은 `SHA256SUMS.txt`에 있습니다.
 """
 
 
