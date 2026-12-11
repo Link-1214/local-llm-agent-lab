@@ -10,6 +10,8 @@ Local LLM Lab - Row Generator
 - dimension 표를 먼저 만들고, fact 표는 날짜 순서대로 만든다.
 - fact 표의 id는 시간순 정렬 뒤에 붙인다. drop 사건으로 빠진 행은 id가 비어 보인다(일부러 남기는 흔적).
 
+- text 열의 compose는 조각마다 난수를 쓰므로, compose가 없는 기존 설계도의 난수 순서는 바뀌지 않는다.
+
 주의:
 - 행 dict의 `_ts`(datetime) 키는 내부용이라 CSV에 쓰지 않는다.
 """
@@ -229,6 +231,8 @@ def _column_value(
     if kind == "ref":
         return rng.choice(ref_values[(column["table"], column["column"])])
     if kind == "text":
+        if "compose" in column:
+            return _compose_text(column["compose"], row, rng)
         samples_by = column.get("samples_by")
         if samples_by:
             texts = samples_by["samples"].get(str(row.get(samples_by["column"])))
@@ -236,6 +240,26 @@ def _column_value(
                 return rng.choice(texts)
         return rng.choice(column["samples"]) if column.get("samples") else ""
     raise GenerationError(detail=f"unsupported column kind {kind!r}")
+
+
+def _compose_text(compose: dict[str, Any], row: dict[str, Any], rng: random.Random) -> str:
+    """Join one snippet per part (keyed parts follow earlier column values); empty snippets are skipped."""
+    snippets: list[str] = []
+    for part in compose["parts"]:
+        if part.get("percent", 100) < 100 and rng.random() * 100 >= part["percent"]:
+            snippets.append("")
+            continue
+        if part.get("by"):
+            key = "|".join(str(row.get(name)) for name in part["by"])
+            choices = part["pick"].get(key) or [""]
+        else:
+            choices = part["pick"]
+        snippets.append(rng.choice(choices))
+    if compose.get("shuffle_middle") and len(snippets) > 3:
+        middle = snippets[1:-1]
+        rng.shuffle(middle)
+        snippets = [snippets[0], *middle, snippets[-1]]
+    return compose.get("separator", " ").join(snippet for snippet in snippets if snippet)
 
 
 def _assign_ids(columns: list[dict[str, Any]], row: dict[str, Any], row_index: int) -> None:

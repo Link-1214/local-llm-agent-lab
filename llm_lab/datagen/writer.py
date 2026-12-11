@@ -9,6 +9,7 @@ Local LLM Lab - Dataset Writer
 - `answer/answer_key.json`: 열 역할 정답, 숨긴 사건과 실측 효과, 예측 구간 일별 건수.
 - `answer/blueprint.json`: 정규화된 설계도(숨긴 사건이 들어 있으므로 앱에 주지 않는다).
 - `answer/holdout_<표>.csv`: 예측 검증 구간의 실제 행.
+- `answer/hidden_<표>.csv`: `hidden: true` 열(정답 라벨)과 행을 잇는 id 열. 이 열들은 input/에 쓰지 않는다.
 - `manifest.json`: 파일별 행 수와 SHA-256. 같은 seed로 다시 만들면 해시가 같아야 한다.
 """
 
@@ -22,7 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from llm_lab.datagen.blueprint import column_role
-from llm_lab.datagen.generator import INTERNAL_TIMESTAMP_KEY, GeneratedDataset, GeneratedTable, holdout_start_date
+from llm_lab.datagen.generator import INTERNAL_TIMESTAMP_KEY, GeneratedDataset, holdout_start_date
 
 CSV_ENCODING = "utf-8-sig"
 
@@ -36,9 +37,14 @@ def write_dataset(dataset: GeneratedDataset, out_dir: Path, *, measurements: lis
 
     written: list[Path] = []
     for table in dataset.tables.values():
-        written.append(_write_csv(input_dir / f"{table.name}.csv", table, table.rows))
+        hidden_names = hidden_column_names(dataset.blueprint, table.name)
+        visible_names = [name for name in table.column_names if name not in hidden_names]
+        written.append(_write_csv(input_dir / f"{table.name}.csv", visible_names, table.rows))
         if table.holdout_rows:
-            written.append(_write_csv(answer_dir / f"holdout_{table.name}.csv", table, table.holdout_rows))
+            written.append(_write_csv(answer_dir / f"holdout_{table.name}.csv", table.column_names, table.holdout_rows))
+        if hidden_names:
+            answer_names = _id_column_names(dataset.blueprint, table.name) + hidden_names
+            written.append(_write_csv(answer_dir / f"hidden_{table.name}.csv", answer_names, table.rows))
 
     answer_key = build_answer_key(dataset, measurements=measurements)
     written.append(_write_json(answer_dir / "answer_key.json", answer_key))
@@ -58,6 +64,11 @@ def write_dataset(dataset: GeneratedDataset, out_dir: Path, *, measurements: lis
     return manifest
 
 
+def hidden_column_names(blueprint: dict[str, Any], table_name: str) -> list[str]:
+    """Return the names of columns marked `hidden: true` in one table of a normalized blueprint."""
+    return [column["name"] for column in _table_definition(blueprint, table_name)["columns"] if column.get("hidden") is True]
+
+
 def build_answer_key(dataset: GeneratedDataset, *, measurements: list[dict[str, Any]]) -> dict[str, Any]:
     """Return the scoring answer key: column roles, planted events and forecast truth."""
     blueprint = dataset.blueprint
@@ -67,7 +78,9 @@ def build_answer_key(dataset: GeneratedDataset, *, measurements: list[dict[str, 
         if table["kind"] == "fact":
             columns.append({"name": table["date_column"]["name"], "role": "date", "kind": "date"})
         columns.extend(
-            {"name": column["name"], "role": column_role(column), "kind": column["kind"]} for column in table["columns"]
+            {"name": column["name"], "role": column_role(column), "kind": column["kind"]}
+            | ({"hidden": True} if column.get("hidden") is True else {})
+            for column in table["columns"]
         )
         tables_payload[table["name"]] = {
             "title": table["title"],
@@ -75,6 +88,8 @@ def build_answer_key(dataset: GeneratedDataset, *, measurements: list[dict[str, 
             "rows": len(dataset.tables[table["name"]].rows),
             "columns": columns,
         }
+        if hidden_column_names(blueprint, table["name"]):
+            tables_payload[table["name"]]["hidden_file"] = f"answer/hidden_{table['name']}.csv"
 
     forecast_payload = None
     forecast = blueprint.get("forecast")
@@ -99,13 +114,21 @@ def build_answer_key(dataset: GeneratedDataset, *, measurements: list[dict[str, 
     }
 
 
-def _write_csv(path: Path, table: GeneratedTable, rows: list[dict[str, Any]]) -> Path:
+def _write_csv(path: Path, column_names: list[str], rows: list[dict[str, Any]]) -> Path:
     with path.open("w", encoding=CSV_ENCODING, newline="") as handle:
         writer = csv.writer(handle)
-        writer.writerow(table.column_names)
+        writer.writerow(column_names)
         for row in rows:
-            writer.writerow(["" if row.get(name) is None else row[name] for name in table.column_names])
+            writer.writerow(["" if row.get(name) is None else row[name] for name in column_names])
     return path
+
+
+def _table_definition(blueprint: dict[str, Any], table_name: str) -> dict[str, Any]:
+    return next(table for table in blueprint["tables"] if table["name"] == table_name)
+
+
+def _id_column_names(blueprint: dict[str, Any], table_name: str) -> list[str]:
+    return [column["name"] for column in _table_definition(blueprint, table_name)["columns"] if column["kind"] == "id"]
 
 
 def _write_json(path: Path, payload: Any) -> Path:

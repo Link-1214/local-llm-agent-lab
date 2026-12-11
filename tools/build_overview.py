@@ -252,6 +252,13 @@ def _section_built(solo_rows: dict[tuple[str, str, str], dict[str, Any] | None])
             example_links.get("forecast"),
         ),
         (
+            "VOC 분류 + 하이브리드 라우터",
+            "llm_lab/apps/voc/",
+            "상담 문의 글에 유형·감정·긴급도를 붙이는 대량 분류입니다. 2B가 먼저 처리하고, 코드 규칙이나 검증에 걸린 건만 4B로, 그래도 남는 건만 클라우드로 넘깁니다(클라우드는 실제로 부르지 않고 건수·예상 비용만 셈). 결과는 docs/measurements/06_voc_router.md.",
+            "python -m llm_lab.apps.voc --data data/voc_tickets --route cascade --signal rule --limit 200",
+            _latest_voc_example(),
+        ),
+        (
             "메뉴 · 패키지 · 따라하기",
             "start.bat · tools/ · guide/",
             "start.bat 번호 메뉴(데이터·앱·속도 측정·채점표·패키지 점검), 사내 반입 패키지 생성기와 점검기, 채점표, 이 개요 페이지, 상급자가 Claude·Devin에게 붙여 넣을 단계별 지시문(guide/README.md).",
@@ -275,6 +282,11 @@ def _section_built(solo_rows: dict[tuple[str, str, str], dict[str, Any] | None])
 <p class="sub">모두 Python 표준 라이브러리만 씁니다(pip 설치 없음). 회사 노트북에 Python이 없어도 패키지 안의 Python으로 돕니다.</p>
 <div class="builts">{''.join(cards)}</div>
 </section>"""
+
+
+def _latest_voc_example() -> tuple[Path, str, str] | None:
+    pages = sorted(RUNS_DIR.glob("2026*_voc_*cascade*/report.html"))
+    return (pages[-1], "voc_tickets", "2B→4B") if pages else None
 
 
 def _section_speed(bench: list[dict[str, Any]]) -> str:

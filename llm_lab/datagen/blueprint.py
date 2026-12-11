@@ -14,6 +14,12 @@ Local LLM Lab - Data Blueprint
 - docs/DATAGEN.md 참고. 표 종류는 fact(날짜별로 행이 생김)와 dimension(고정 행 수).
 - 열 종류: id, category, number, ref, text. fact 표의 날짜 열은 date_column으로 따로 정한다.
 - 숨긴 사건 종류: volume(건수 배율), metric(수치 배율), drop(행 누락).
+- 열 선택 사항 `hidden: true`: 그 열은 input/에 쓰지 않고 answer/hidden_<표>.csv에만 쓴다(정답 라벨용, D-011).
+- text 열의 `compose`: 여러 조각(앞 열 값에 따라 고르는 조각 포함)을 이어 붙여 글을 만든다(VOC 문의 글용).
+
+주의:
+- 새 선택 사항은 설계도에 있을 때만 검사하고 기본값을 채우지 않는다.
+  기본값을 넣으면 정규화본(answer/blueprint.json)이 바뀌어 기존 설계도의 결과가 같은 바이트로 나오지 않는다.
 """
 
 from __future__ import annotations
@@ -136,6 +142,7 @@ def _normalize_table(table: dict[str, Any], label: str, issues: list[str]) -> No
         issues.append(f"{label}에 columns가 하나 이상 있어야 합니다.")
         table["columns"] = []
         return
+    _check_hidden_columns(columns, label, issues)
     seen_names: set[str] = set()
     date_name = table.get("date_column", {}).get("name") if isinstance(table.get("date_column"), dict) else None
     if date_name:
@@ -220,6 +227,11 @@ def _normalize_column(column: dict[str, Any], label: str, issues: list[str]) -> 
     elif kind == "text":
         samples = column.get("samples")
         samples_by = column.get("samples_by")
+        if "compose" in column:
+            if samples is not None or samples_by is not None:
+                issues.append(f"{label}는 compose와 samples·samples_by를 함께 쓸 수 없습니다.")
+            _normalize_compose(column["compose"], label, issues)
+            return
         if samples is None and samples_by is None:
             issues.append(f"{label}는 text 열이라 samples 또는 samples_by가 필요합니다.")
         if samples is not None and not _is_text_list(samples):
@@ -231,6 +243,64 @@ def _normalize_column(column: dict[str, Any], label: str, issues: list[str]) -> 
                 _is_text_list(texts) for texts in samples_by["samples"].values()
             ):
                 issues.append(f"{label}.samples_by.samples는 {{값: [글 목록]}} 형태여야 합니다.")
+
+
+def _check_hidden_columns(columns: list[Any], label: str, issues: list[str]) -> None:
+    """Check `hidden` flags: booleans only, never on id columns, and only in tables that have an id to join on."""
+    dict_columns = [column for column in columns if isinstance(column, dict)]
+    hidden_columns = [column for column in dict_columns if "hidden" in column]
+    for column in hidden_columns:
+        if not isinstance(column["hidden"], bool):
+            issues.append(f"{label}의 열 '{column.get('name')}'.hidden은 true 또는 false여야 합니다.")
+        elif column["hidden"] and column.get("kind") == "id":
+            issues.append(f"{label}의 열 '{column.get('name')}'은 id 열이라 숨길 수 없습니다(정답을 잇는 열입니다).")
+    if any(column.get("hidden") is True for column in hidden_columns) and not any(
+        column.get("kind") == "id" for column in dict_columns
+    ):
+        issues.append(f"{label}에 숨긴 열이 있으면 id 열이 하나 있어야 합니다(answer/의 정답과 input/의 행을 잇는 데 씀).")
+
+
+def _normalize_compose(compose: Any, label: str, issues: list[str]) -> None:
+    """Validate a text `compose` spec in place: parts of fixed or column-keyed snippets joined by a separator."""
+    if not isinstance(compose, dict) or not isinstance(compose.get("parts"), list) or not compose["parts"]:
+        issues.append(f"{label}.compose는 parts(조각 목록)가 하나 이상 있는 객체여야 합니다.")
+        return
+    if not isinstance(compose.get("separator", " "), str):
+        issues.append(f"{label}.compose.separator는 글자여야 합니다.")
+    if not isinstance(compose.get("shuffle_middle", False), bool):
+        issues.append(f"{label}.compose.shuffle_middle은 true 또는 false여야 합니다.")
+    for part_index, part in enumerate(compose["parts"]):
+        part_label = f"{label}.compose.parts[{part_index}]"
+        if not isinstance(part, dict) or "pick" not in part:
+            issues.append(f"{part_label}에 pick(고를 글 목록)이 필요합니다.")
+            continue
+        percent = part.get("percent", 100)
+        if isinstance(percent, bool) or not isinstance(percent, (int, float)) or not 0 < percent <= 100:
+            issues.append(f"{part_label}.percent는 0보다 크고 100 이하인 숫자여야 합니다.")
+        by_columns = part.get("by")
+        if by_columns is None:
+            if not _is_text_list(part["pick"]):
+                issues.append(f"{part_label}.pick은 글 목록이어야 합니다(by가 없을 때).")
+            continue
+        if isinstance(by_columns, str):
+            part["by"] = by_columns = [by_columns]
+        if not isinstance(by_columns, list) or not by_columns or not all(isinstance(name, str) for name in by_columns):
+            issues.append(f"{part_label}.by는 기준 열 이름이나 이름 목록이어야 합니다.")
+        elif not isinstance(part["pick"], dict) or not part["pick"] or not all(
+            _is_text_list(texts) for texts in part["pick"].values()
+        ):
+            issues.append(f"{part_label}.pick은 {{값: [글 목록]}} 형태여야 합니다(여러 기준 열이면 값을 |로 이음).")
+
+
+def _compose_key_combinations(by_columns: list[str], column_by_name: dict[Any, dict[str, Any]]) -> list[str] | None:
+    """Return every 'a|b' key a compose part must cover, or None when a by-column is not a category."""
+    keys = [""]
+    for name in by_columns:
+        column = column_by_name.get(name, {})
+        if column.get("kind") != "category" or not isinstance(column.get("values"), dict):
+            return None
+        keys = [f"{prefix}|{value}" if prefix else str(value) for prefix in keys for value in column["values"]]
+    return keys
 
 
 def _normalize_number_column(column: dict[str, Any], label: str, issues: list[str]) -> None:
@@ -295,7 +365,36 @@ def _check_column_links(
                     issues.append(f"{label}의 열 '{name}'의 {link_key}가 없는 열 '{linked_name}'을 가리킵니다.")
                 elif linked_name not in earlier_names:
                     issues.append(f"{label}의 열 '{name}'의 {link_key} 기준 열 '{linked_name}'은 이 열보다 앞에 있어야 합니다.")
+        compose = column.get("compose")
+        if isinstance(compose, dict) and isinstance(compose.get("parts"), list):
+            _check_compose_links(compose["parts"], f"{label}의 열 '{name}'", column_by_name, earlier_names, issues)
         earlier_names.add(name)
+
+
+def _check_compose_links(
+    parts: list[Any],
+    label: str,
+    column_by_name: dict[Any, dict[str, Any]],
+    earlier_names: set[Any],
+    issues: list[str],
+) -> None:
+    for part_index, part in enumerate(parts):
+        if not isinstance(part, dict) or not isinstance(part.get("by"), list) or not isinstance(part.get("pick"), dict):
+            continue
+        by_columns = part["by"]
+        missing = [name for name in by_columns if name not in column_by_name]
+        late = [name for name in by_columns if name in column_by_name and name not in earlier_names]
+        if missing:
+            issues.append(f"{label}의 compose.parts[{part_index}].by가 없는 열 {missing}을 가리킵니다.")
+        if late:
+            issues.append(f"{label}의 compose.parts[{part_index}].by 기준 열 {late}은 이 열보다 앞에 있어야 합니다.")
+        if missing or late:
+            continue
+        required_keys = _compose_key_combinations(by_columns, column_by_name)
+        if required_keys is not None:
+            absent = [key for key in required_keys if key not in part["pick"]]
+            if absent:
+                issues.append(f"{label}의 compose.parts[{part_index}].pick에 값 조합 {absent[:5]}의 글이 없습니다.")
 
 
 def _check_expected_rows(

@@ -101,6 +101,16 @@ def _flat_score(score: dict[str, Any]) -> str:
             f"사건 찾음 {score.get('events_found')}/{score.get('events_total')}, 헛발견 {score.get('false_findings')}, "
             f"확인 안 됨 {score.get('unverified')}, 반복 {score.get('loop_attempts')}"
         )
+    elif "local_share" in score:
+        def percent(value: Any) -> str:
+            return "-" if value is None else f"{value * 100:.1f}%"
+
+        return (
+            f"로컬 {percent(score.get('local_share'))}, 로컬 정확도 {percent(score.get('accuracy'))}"
+            f"(유형 {percent(score.get('type_accuracy'))}, 감정 {percent(score.get('sentiment_accuracy'))}, 긴급도 {percent(score.get('urgency_accuracy'))}), "
+            f"넘김 적중 {percent(score.get('escalation_precision'))}(유형 기준 {percent(score.get('type_escalation_precision'))}), {score.get('items_per_minute')}건/분, "
+            f"클라우드 예상 ${score.get('cloud_cost_usd', 0):.4f} / 전부 ${score.get('all_cloud_cost_usd', 0):.4f}"
+        )
     if "method" in score and isinstance(score["method"], dict):
         method = score["method"]
         direct = score.get("llm_direct") or {}
