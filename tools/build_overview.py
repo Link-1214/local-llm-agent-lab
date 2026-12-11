@@ -161,7 +161,7 @@ def _section_summary(measured: int, total_cells: int, test_count: int) -> str:
         ("로컬 모델", "2개", "Qwen3.5 2B · 4B (Apache-2.0, CPU 실행)"),
         ("자동 시험", f"{test_count}개", "서버 없이 가짜 LLM 답으로 코드 검사"),
         ("반입 패키지", "약 2.6GB", "코드·Python·엔진 36MB + 4B 모델 2조각"),
-        ("단독 측정", f"{measured}/{total_cells}칸", "앱 3 × 데이터 3 × 모델 2"),
+        ("단독 측정", f"{measured}/{total_cells}칸", "앱 3 × 데이터 3 × 모델 2, 각 1회"),
     ]
     card_html = "".join(
         f'<div class="stat"><div class="stat-label">{_e(label)}</div><div class="stat-value">{_e(value)}</div><div class="stat-note">{_e(note)}</div></div>'
@@ -170,11 +170,12 @@ def _section_summary(measured: int, total_cells: int, test_count: int) -> str:
     return f"""
 <section id="summary"><h2>한눈에</h2>
 <div class="stats">{card_html}</div>
-<div class="callout"><strong>지금까지의 결론 (잠정)</strong>
+<div class="callout"><strong>측정표가 보여 준 것 (단독 실행 18칸, 각 1회)</strong>
 <ol>
-<li><strong>"끝까지 돈다"는 됩니다.</strong> 2B·4B 모두 모든 앱이 결과 파일을 냈습니다. 대신 LLM이 판단만 하고, 계산·검사·그리기는 코드가 맡는 구조여야 했습니다.</li>
-<li><strong>"잘 한다"는 다른 문제입니다.</strong> 숨겨 둔 사건을 찾는 일은 코드가 힌트를 줘야 4B가 일부 찾았고, 2B는 같은 일을 반복하다 끝나는 경우가 많았습니다.</li>
-<li><strong>속도가 가장 크게 체감됩니다.</strong> 이 PC CPU에서 4B는 초당 약 12토큰을 씁니다. 앱 한 번이 수 분이고, 회사 노트북은 더 느릴 것으로 봅니다.</li>
+<li><strong>끝까지 돈다: 18/18.</strong> 2B·4B 모두 모든 앱이 결과를 냈습니다. 한 번에 2B 38~163초, 4B 79~205초. LLM은 판단만 하고 검사·계산·그리기는 코드가 맡는 구조여서 가능했습니다.</li>
+<li><strong>정해진 목록에서 고르기는 잘 한다.</strong> 쉬움·보통 데이터의 열 역할은 두 모델 모두 다 맞혔습니다. 어려운 데이터에서는 15개 중 8~10개로 떨어졌습니다.</li>
+<li><strong>스스로 찾아내는 일은 약하다.</strong> 숨긴 사건 8개 중 분석 에이전트는 두 모델 모두 2개를 찾았습니다. 4B는 대체로 더 느렸지만(칸별 0.7~2.2배) 더 많이 찾지는 못했습니다.</li>
+<li><strong>숫자 예측은 LLM에게 맡기면 안 된다.</strong> LLM이 숫자를 직접 쓴 오차는 최대 29%로, 지난주 값을 그대로 복사한 기준선(4~7%)보다 대부분 나빴습니다.</li>
 </ol></div>
 </section>"""
 
@@ -317,7 +318,8 @@ def _section_matrix(solo_rows: dict[tuple[str, str, str], dict[str, Any] | None]
     return f"""
 <section id="matrix"><h2>측정표 [실측 · 단독 실행 · 이 PC CPU 4스레드]</h2>
 <p class="sub">앱 3개 × 데이터 3종 × 모델 2개를 하나씩 따로 돌린 결과입니다. 개발 중 여러 앱을 동시에 돌린 기록(runs/_parallel_dev)은 시간이 부풀어 있어 넣지 않았습니다.
-오차(MAPE)는 숨겨 둔 마지막 14일 실제값과 비교한 평균 백분율 오차이며 작을수록 좋습니다.</p>
+오차(MAPE)는 숨겨 둔 마지막 14일 실제값과 비교한 평균 백분율 오차이며 작을수록 좋습니다.
+<b>각 칸은 1회 실행</b>이라 흔들립니다(예: 분석 4B·보통은 개발 중 2/3, 이번에 1/3). 한 칸보다 표 전체의 경향을 보세요. 해석은 <code>docs/measurements/05_scoreboard.md</code>.</p>
 {''.join(tables)}
 </section>"""
 
@@ -398,7 +400,7 @@ def _section_failures() -> str:
 
 def _section_cost() -> str:
     return """
-<section id="cost"><h2>비용 판단 (잠정)</h2>
+<section id="cost"><h2>비용 판단 (회사 노트북 실측 전)</h2>
 <p class="sub">회사가 Claude 등에 쓰는 비용을 로컬로 옮길 수 있는가에 대한 지금까지의 답입니다. 회사 노트북 실측 뒤 확정합니다.</p>
 <div class="two">
 <div class="good"><h3>로컬로 옮겨 볼 만한 일</h3><ul>
@@ -407,9 +409,9 @@ def _section_cost() -> str:
 <li><b>데이터가 밖으로 나가면 안 되는 일:</b> 내부 데이터를 외부 AI에 보내지 않아도 됩니다.</li>
 </ul></div>
 <div class="bad"><h3>로컬로 옮기기 어려운 일</h3><ul>
-<li><b>여러 단계를 스스로 조사하는 일:</b> 분석 에이전트는 코드 힌트 없이는 사건을 거의 못 찾았습니다.</li>
+<li><b>여러 단계를 스스로 조사하는 일:</b> 숨긴 사건 8개 중 2개. 그나마 찾은 것도 코드 힌트 덕분이었습니다.</li>
 <li><b>뜻을 이해해야 하는 판단:</b> 숫자는 맞는데 뜻이 틀린 오류는 코드 검사로 잡기 어렵습니다.</li>
-<li><b>숫자 계산·예측:</b> LLM이 직접 쓴 숫자는 단순한 기준선(지난주 복사)보다 나을 근거가 약했습니다.</li>
+<li><b>숫자 계산·예측:</b> LLM이 직접 쓴 숫자는 최대 29% 틀렸고, 쉬움·보통 데이터 4칸 모두 지난주 복사(기준선)보다 나빴습니다.</li>
 <li><b>개발 자체:</b> 이 실습의 코드는 Claude가 만들었습니다. 만드는 일은 클라우드 AI, 반복 실행은 로컬이라는 분담이 현실적입니다.</li>
 </ul></div>
 </div>
@@ -434,7 +436,7 @@ def _section_review() -> str:
     items = [
         "개념 설명이 상급자에게 맞는 수준인지 (더 쉽게 / 더 기술적으로)",
         "앱 3개(대시보드 · 분석 · 예측) 중 실습의 중심으로 둘 것 — 모두 하기에는 시간이 깁니다",
-        "측정표의 결론(잠정)에 동의하는지, 특히 예측 앱의 'LLM 직접 예측이 이긴 경우' 해석",
+        "측정표의 결론에 동의하는지 (각 칸 1회 실행이라 흔들림이 있음)",
         "반입용 GitHub 저장소를 공개로 할지 비공개로 할지",
         "회사 노트북에서 압축 푼 실행 파일 실행 · 수 GB 다운로드가 되는지 (첫 반입 때 확인)",
     ]
