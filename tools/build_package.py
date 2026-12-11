@@ -155,7 +155,16 @@ GPU 없는 Windows 노트북에서 로컬 LLM 에이전트(데이터 공장, 대
 |---|---|
 {rows}
 
-## 어느 ZIP을 받나
+## 가장 쉬운 방법: 설치 파일 (GitHub 가입 불필요)
+아래 링크를 눌러 받고 더블클릭하면, 설치 화면이 AI 모델 다운로드·체크섬 확인·폴더 준비까지 합니다. 관리자 권한이 필요 없습니다.
+- 실습자용: https://github.com/Link-1214/local-llm-agent-lab/releases/download/v{version}/LocalLLMLab-{version}-learner-setup.exe
+- 제작자·진행자용(진행 대본 포함): https://github.com/Link-1214/local-llm-agent-lab/releases/download/v{version}/LocalLLMLab-{version}-creator-setup.exe
+
+서명 없는 프로그램이라 Windows가 "PC 보호" 경고를 띄우면 "추가 정보 → 실행"을 누릅니다. 회사 보안 정책이 막으면 아래 ZIP 방식을 쓰거나 보안 담당에게 확인하세요.
+
+## 직접 받는 방법: ZIP + 모델
+
+### 어느 ZIP을 받나
 - **`...-learner.zip` (실습자용):** 실습만 하는 분. 앱·데이터 공장·따라하기(guide/README.md)가 들어 있습니다.
 - **`...-creator.zip` (제작자·진행자용):** 실습을 준비하고 진행하는 분. 실습자용 전부 + 진행 대본(`guide\\PLAYBOOK.md`: 사전 준비, 분 단위 대본, 막혔을 때 대처, 예상 질문)
 - 모델 파일은 두 판이 같이 씁니다.

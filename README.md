@@ -9,7 +9,14 @@ GPU 없는 업무용 Windows 노트북에서, **내 PC 안에서 도는 작은 A
 
 ## 내려받기
 
-[Releases](../../releases)에서 받습니다.
+**가장 쉬운 방법은 설치 파일입니다.** GitHub 가입 없이 링크를 눌러 받고 더블클릭하면, 설치 화면이 AI 모델 다운로드·체크섬 확인·폴더 준비까지 합니다(관리자 권한 불필요).
+
+- 실습자용: [LocalLLMLab-0.1.0-learner-setup.exe](https://github.com/Link-1214/local-llm-agent-lab/releases/download/v0.1.0/LocalLLMLab-0.1.0-learner-setup.exe)
+- 제작자·진행자용: [LocalLLMLab-0.1.0-creator-setup.exe](https://github.com/Link-1214/local-llm-agent-lab/releases/download/v0.1.0/LocalLLMLab-0.1.0-creator-setup.exe)
+
+서명 없는 프로그램이라 Windows가 "PC 보호" 경고를 띄우면 "추가 정보 → 실행"을 누릅니다. 회사 보안 정책이 막으면 아래처럼 직접 받습니다.
+
+직접 받으려면 [Releases](../../releases)에서 아래 파일을 받습니다.
 
 | 파일 | 누구용 |
 |---|---|
