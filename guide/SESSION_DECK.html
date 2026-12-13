@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>로컬 AI로 직접 만들어 보기 — 진행 화면</title>
+<style>
+@page { size: 16in 9in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #e5e7eb; }
+body { font-family: 'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo','Noto Sans KR',sans-serif; color: #111827; }
+.slide { width: 16in; height: 9in; background: #f8fafc; position: relative; overflow: hidden; page-break-after: always; break-after: page;
+  padding: 0.45in 0.6in 1.25in; margin: 0 auto 0.3in; display: flex; flex-direction: column; }
+@media print { body { background: none; } .slide { margin: 0; } }
+.tag { font-size: 15pt; font-weight: 700; color: #475569; letter-spacing: 0.5px; margin-bottom: 4px; }
+.tag b { color: #fff; background: #2563eb; border-radius: 6px; padding: 2px 10px; margin-right: 8px; }
+.tag b.free { background: #9333ea; } .tag b.info { background: #475569; } .tag b.end { background: #0f766e; }
+h1 { font-size: 34pt; margin: 0 0 14px; letter-spacing: -0.5px; line-height: 1.2; }
+h1.cover { font-size: 46pt; }
+.lead { font-size: 18pt; color: #334155; margin: 0 0 16px; line-height: 1.5; }
+.grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; flex: 1; min-height: 0; }
+.grid.one { grid-template-columns: 1fr; }
+.grid.three { grid-template-columns: 1fr 1fr 1fr; }
+.box { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 20px; font-size: 16.5pt; line-height: 1.5; }
+.box h2 { font-size: 17pt; margin: 0 0 8px; }
+.do { border-top: 6px solid #2563eb; } .do h2 { color: #1d4ed8; }
+.ok { border-top: 6px solid #16a34a; } .ok h2 { color: #15803d; }
+.ng { border-top: 6px solid #ea580c; } .ng h2 { color: #c2410c; }
+.say { border-left: 6px solid #2563eb; background: #eff6ff; font-size: 17pt; padding: 12px 18px; border-radius: 8px; margin-top: 12px; }
+ol, ul { margin: 4px 0; padding-left: 1.2em; } li { margin: 3px 0; }
+kbd { font-family: Consolas,'D2Coding',monospace; background: #0f172a; color: #fff; border-radius: 5px; padding: 1px 8px; font-size: 15pt; }
+code { font-family: Consolas,'D2Coding',monospace; background: #f1f5f9; border-radius: 4px; padding: 1px 5px; font-size: 14pt; }
+.screen { font-family: Consolas,'D2Coding',monospace; background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 8px 12px; font-size: 13pt; line-height: 1.45; margin: 6px 0; white-space: pre-wrap; }
+.small { font-size: 13.5pt; color: #475569; }
+.bg { position: absolute; left: 0.6in; right: 0.6in; bottom: 0.3in; min-height: 0.75in; background: #f1f5f9; border: 1px dashed #94a3b8; border-radius: 10px;
+  padding: 8px 16px; font-size: 13.5pt; color: #334155; line-height: 1.45; }
+.bg b.who { color: #fff; background: #64748b; border-radius: 5px; padding: 1px 8px; margin-right: 8px; font-size: 12.5pt; }
+.page { position: absolute; right: 0.6in; top: 0.25in; font-size: 12pt; color: #94a3b8; }
+table { border-collapse: collapse; width: 100%; font-size: 15.5pt; }
+th, td { border-bottom: 1px solid #e2e8f0; padding: 6px 8px; text-align: left; vertical-align: top; }
+th { color: #475569; font-size: 14pt; }
+.num { font-weight: 800; color: #1d4ed8; }
+.blank { display: inline-block; min-width: 120px; border-bottom: 2px solid #94a3b8; }
+.flow { display: flex; gap: 14px; margin: 10px 0 16px; }
+.flow div { flex: 1; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; font-size: 17pt; }
+.flow div b { display: block; font-size: 22pt; color: #1d4ed8; }
+</style></head>
+<body>
+
+<!-- 1 -->
+<section class="slide" style="background:#0f172a;color:#e2e8f0;">
+  <span class="page">1</span>
+  <p class="tag" style="color:#94a3b8">로컬 LLM 실습 · 진행 화면</p>
+  <h1 class="cover" style="color:#fff">로컬 AI로<br>직접 만들어 보기</h1>
+  <p class="lead" style="color:#cbd5e1">내 노트북 안의 작은 AI가 어디까지 일할 수 있는지, 직접 만들어 보며 확인합니다.</p>
+  <div class="flow">
+    <div style="background:#1e293b;border-color:#334155;color:#e2e8f0"><b style="color:#93c5fd">① 맛보기</b>15분 · 완성된 AI 에이전트를 돌려 봅니다</div>
+    <div style="background:#1e293b;border-color:#334155;color:#e2e8f0"><b style="color:#93c5fd">② 직접 만들기</b>60분 · Claude·Devin에게 지시해 분류기를 만듭니다</div>
+    <div style="background:#1e293b;border-color:#334155;color:#e2e8f0"><b style="color:#93c5fd">③ 비교·정리</b>15분 · 클라우드 AI와 비교하고 결론을 냅니다</div>
+  </div>
+  <div class="bg" style="background:#1e293b;border-color:#475569;color:#cbd5e1"><b class="who">진행자</b>두 노트북 모두 바탕화면(또는 시작 메뉴)의 <b>'로컬 LLM 실습'</b>을 열어 둡니다. 화면 공유는 이 PDF.</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <span class="page">2</span>
+  <p class="tag"><b class="info">시작</b>오늘의 질문</p>
+  <h1>"AI에 쓰는 비용 중 얼마를 노트북 안의 작은 AI로 옮길 수 있을까?"</h1>
+  <div class="grid">
+    <div class="box do"><h2>오늘 끝에 손에 남는 것</h2>
+      <ul><li><b>내가 지시해서 만든</b> 상담 문의 분류 프로그램</li>
+      <li>그 프로그램이 <b>로컬에서 몇 %를 끝냈고, 얼마나 맞혔는지</b> 숫자</li>
+      <li>같은 일을 <b>클라우드 AI(Claude)</b>에 시켰을 때와의 비교</li></ul></div>
+    <div class="box ng"><h2>먼저 밝혀 둘 세 가지</h2>
+      <ol><li>데이터는 전부 <b>가짜(합성) 데이터</b>입니다. 회사 데이터는 쓰지 않습니다.</li>
+      <li>미리 보여 드리는 숫자는 <b>집 PC에서 각각 한 번</b> 돌린 값입니다. 회사 노트북은 더 느릴 수 있습니다.</li>
+      <li>클라우드 비용은 실제로 부르지 않고 계산한 <b>추정</b>입니다.</li></ol></div>
+  </div>
+  <div class="bg"><b class="who">진행자</b>여기서는 읽기만 합니다. 질문이 나오면 "마지막 장에서 숫자로 답하겠습니다"로 넘깁니다.</div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <span class="page">3</span>
+  <p class="tag"><b class="info">개념</b>세 가지만 알면 됩니다</p>
+  <h1>로컬 AI · 에이전트 · 역할 나누기</h1>
+  <div class="grid three">
+    <div class="box"><h2>로컬 AI (로컬 LLM)</h2>인터넷 서비스가 아니라 <b>이 노트북 안에서</b> 도는 작은 AI입니다.<br><br>
+      ✔ 사용료 없음<br>✔ 데이터가 밖으로 안 나감<br>✘ 작고 <b>느림</b> (집 PC: 초당 12~25글자 조각)</div>
+    <div class="box"><h2>에이전트</h2>한 번 답하고 끝나는 챗봇이 아니라,<br><b>스스로 고르고 → 도구를 쓰고 → 결과를 보고 → 다시 고르는</b> 프로그램입니다.<br><br>오늘 만드는 분류기도 "애매하면 큰 모델로 넘길지"를 스스로 정합니다.</div>
+    <div class="box"><h2>역할 나누기 (핵심)</h2>작은 AI는 계산을 틀리고 형식을 깹니다. 그래서<br><br><b>AI는 판단만,<br>계산·검사는 코드가</b> 합니다.<br><br>이 규칙만 지키면 작은 AI로도 끝까지 갑니다.</div>
+  </div>
+  <div class="bg"><b class="who">진행자</b>"오늘은 이 세 번째 원칙을 직접 지시하며 만들어 봅니다"로 다음 장으로.</div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <span class="page">4</span>
+  <p class="tag"><b>해 보세요 1</b>준비 점검 · 3분</p>
+  <h1>실습 프로그램을 열고 점검해 보세요</h1>
+  <div class="grid">
+    <div class="box do"><h2>해 보세요</h2>
+      <ol><li>바탕화면(또는 시작 메뉴)의 <b>'로컬 LLM 실습'</b>을 엽니다. 검은 창에 메뉴가 뜹니다.</li>
+      <li><kbd>9</kbd> <kbd>Enter</kbd> — 패키지 점검</li>
+      <li><kbd>1</kbd> <kbd>Enter</kbd> → <kbd>a</kbd> <kbd>Enter</kbd> — 실습 데이터 모두 만들기</li></ol></div>
+    <div>
+      <div class="box ok"><h2>이렇게 나오면 성공</h2>
+        <div class="screen">확인 중 Qwen3.5-2B-Q4_K_M.gguf (1.19GB) ... 맞음
+모두 정상입니다.</div>
+        <span class="small">4B를 안 받았다면 4B 줄이 "없음" — 정상입니다.</span>
+        <div class="screen">'[보통] 온라인몰 CS 상담 티켓' 생성 완료 (0.9초 …)
+  사건 E1 … → 보임</div>
+        <span class="small">데이터 4종이 각각 1~2초 안에 "생성 완료".</span></div>
+      <div class="box ng" style="margin-top:10px"><h2>이렇게 나오면 → 이렇게</h2>
+        <b>"틀림"</b> → 설치 파일을 다시 실행(받은 파일 다시 받음)<br>
+        <b>창이 바로 닫힘·실행 차단</b> → 회사 보안 정책. 진행자 노트북으로 계속</div>
+    </div>
+  </div>
+  <div class="bg"><b class="who">진행자</b>내 노트북도 <kbd>9</kbd> → <kbd>1</kbd> → <kbd>a</kbd>. 끝나면 <kbd>7</kbd>(속도 측정)을 걸어 둡니다. 몇 분 걸리며, 이 노트북의 실제 속도가 기록됩니다(마지막에 사용).</div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <span class="page">5</span>
+  <p class="tag"><b>해 보세요 2</b>맛보기 · 5분</p>
+  <h1>완성된 AI 에이전트를 돌려 보세요</h1>
+  <p class="lead">상담 문의 20건을 작은 AI(2B)가 먼저 분류하고, 애매한 것만 큰 AI(4B)와 클라우드로 넘기는 프로그램입니다.</p>
+  <div class="grid">
+    <div class="box do"><h2>해 보세요</h2>
+      <ol><li><kbd>10</kbd> <kbd>Enter</kbd> — VOC 분류 + 하이브리드 라우터</li>
+      <li><kbd>Enter</kbd> — 1번 "단계 넘기기" 선택<br><span class="small">4B 모델을 안 받았다면 <kbd>2</kbd>(전부 2B)</span></li>
+      <li><kbd>20</kbd> <kbd>Enter</kbd> — 문의 20건</li>
+      <li>숫자가 올라가는 동안 <b>기다리는 시간</b>을 느껴 보세요.</li></ol></div>
+    <div>
+      <div class="box ok"><h2>이렇게 나오면 성공</h2>
+        <div class="screen">  [classify_2B] 20/20건
+모델 Qwen3.5-4B-Q4_K_M.gguf 올리는 중 …
+  [classify_4B] 3/3건
+문의 20건 → 2B 17건, 4B 2건, cloud 1건
+로컬에서 끝냄 95.0% / 처리 속도 17.7건/분</div>
+        <span class="small">집 PC 약 1분 10초(회사 노트북은 더 걸릴 수 있음). 끝나면 브라우저에 결과 화면이 뜹니다. 건수 비율은 조금씩 다를 수 있습니다.</span></div>
+      <div class="say">"지금 기다린 이 시간이 로컬 AI의 비용입니다. Claude라면 몇 초입니다."</div>
+    </div>
+  </div>
+  <div class="bg"><b class="who">진행자</b>내 노트북에서 <kbd>10</kbd> → <kbd>3</kbd>(전부 4B) → <kbd>20</kbd>. 큰 모델만 썼을 때와 비교용입니다(시간과 정확도).</div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <span class="page">6</span>
+  <p class="tag"><b>해 보세요 3</b>결과 읽기 · 5분</p>
+  <h1>결과 화면과 채점표를 보세요</h1>
+  <div class="grid">
+    <div class="box do"><h2>해 보세요</h2>
+      <ol><li>브라우저 결과 화면에서 <b>단계별 건수</b>(2B가 대부분, 애매한 것만 위로)와 <b>클라우드 예상 비용 vs 전부 클라우드</b>를 봅니다.</li>
+      <li>검은 창에서 <kbd>8</kbd> <kbd>Enter</kbd> — 채점표(정답과 대조)</li>
+      <li>표의 <b>voc</b> 줄을 읽습니다.</li></ol></div>
+    <div>
+      <div class="box ok"><h2>이렇게 나오면 성공 (집 PC 20건 예)</h2>
+        <div class="screen">로컬 95.0%, 로컬 정확도 36.8%
+(유형 100.0%, 감정 79.0%, 긴급도 52.6%)</div>
+        <span class="small">"로컬 정확도"는 세 라벨이 <b>모두</b> 맞은 비율이라 낮게 나옵니다. 라벨별로 보세요.</span></div>
+      <div class="say">"<b>유형</b>은 거의 다 맞히는데 <b>긴급도</b>는 절반 정도입니다. 작은 AI는 목록에서 고르기는 잘하지만 미묘한 판단은 약합니다. 이걸 직접 만들어 확인해 보겠습니다."</div>
+    </div>
+  </div>
+  <div class="bg"><b class="who">진행자</b>내 노트북의 '전부 4B' 결과를 채점표(<kbd>8</kbd>)로 열어, 긴급도가 2B보다 나은지·시간이 얼마나 더 걸렸는지 한마디 덧붙입니다.</div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <span class="page">7</span>
+  <p class="tag"><b class="info">전환</b>이제 직접 만듭니다</p>
+  <h1>Claude(또는 Devin)에게 지시해서, 방금 본 것을 내 손으로 만듭니다</h1>
+  <p class="lead"><b>만드는 일은 클라우드 AI</b>가 돕고, <b>만든 프로그램은 로컬 AI로</b> 돕니다. 이 분담이 오늘의 결론이기도 합니다.</p>
+  <div class="grid">
+    <div class="box do"><h2>해 보세요 (준비 3가지)</h2>
+      <ol><li><b>실습 메뉴(검은 창)는 닫습니다.</b> 같은 통로(포트 8091)를 쓰기 때문입니다.</li>
+      <li>브라우저로 지시문 문서를 엽니다(로그인 불필요):<br><code>github.com/Link-1214/local-llm-agent-lab</code> → <code>guide</code> → <code>SESSION_PROMPTS.md</code></li>
+      <li>Claude Code(또는 Devin)에서 <b><code>LocalLLMLab</code> 폴더</b>를 작업 폴더로 열고, <b>지시문 0(공통 규칙)</b>을 복사 버튼으로 붙여 넣습니다.</li></ol></div>
+    <div>
+      <div class="box ok"><h2>이렇게 나오면 성공</h2>AI가 규칙(my_lab 폴더에만 만들기, pip 금지, 정답 폴더 읽지 않기)을 알겠다고 답합니다.</div>
+      <div class="box ng" style="margin-top:10px"><h2>이렇게 나오면 → 이렇게</h2><b>폴더 위치를 모름</b> → 보통 <code>C:\Users\(이름)\LocalLLMLab</code><br><b>GitHub 접속이 막힘</b> → 진행자가 지시문을 메신저로 보내 줌</div>
+    </div>
+  </div>
+  <div class="bg"><b class="who">진행자</b>이제부터 상급자 화면을 함께 봅니다. 막혀도 답을 바로 주지 말고 <b>"오류 메시지를 그대로 AI에게 붙여 넣어 보세요"</b>라고 유도합니다.</div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <span class="page">8</span>
+  <p class="tag"><b>지시해 보세요 1</b>로컬 AI 켜고 말 걸기 · 10~15분</p>
+  <h1>지시문 1을 붙여 넣어 보세요</h1>
+  <div class="grid">
+    <div class="box do"><h2>해 보세요</h2>
+      <ol><li><b>지시문 1</b>을 복사해 붙여 넣습니다.</li>
+      <li>AI가 파일을 만들고 <b>실행해도 되는지 물으면 허용</b>합니다.</li>
+      <li>2B와 4B가 각각 대답하는 것을 봅니다.</li></ol>
+      <div class="say">"방금 <b>내가 지시해서 만든 코드</b>로, 인터넷 없이 <b>내 노트북의 AI</b>가 대답했습니다."</div></div>
+    <div>
+      <div class="box ok"><h2>이렇게 나오면 성공</h2>
+        <code>my_lab\llm.py</code>가 생기고, 실행 결과에<br>
+        ✔ 2B와 4B가 각각 <b>한국어 두 문장</b><br>
+        ✔ 걸린 시간·출력 속도<br>
+        <span class="small">집 PC 기준: 2B 약 2~3초(초당 약 25토큰), 4B 약 5~6초(약 12토큰). 회사 노트북은 더 느릴 수 있습니다.</span></div>
+      <div class="box ng" style="margin-top:10px"><h2>이렇게 나오면 → 이렇게</h2>
+        <b>"연결 실패"·"포트 사용 중"</b> → 검은 창을 닫았는지 확인, "이전 서버를 끄고 다시"라고 지시<br>
+        <b>15분 넘게 막힘</b> → "<code>llm_lab\core\llm.py</code>를 참고해서 고쳐 줘"라고 지시</div>
+    </div>
+  </div>
+  <div class="bg"><b class="who">진행자</b>내 노트북에서 메뉴 <kbd>4</kbd>(대시보드) → <code>cs_tickets</code> → 2B 번호를 눌러 돌려 둡니다. 마지막에 "이런 것도 만들 수 있다" 예시로 씁니다. <b>모델을 고를 때 Enter만 누르면 4B</b>입니다.</div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <span class="page">9</span>
+  <p class="tag"><b>지시해 보세요 2</b>상담 문의 분류기 · 15분</p>
+  <h1>지시문 2: 작은 AI(2B)로 20건을 분류하게 해 보세요</h1>
+  <div class="grid">
+    <div class="box do"><h2>해 보세요</h2>
+      <ol><li><b>지시문 2</b>를 붙여 넣습니다.</li>
+      <li>라벨 목록(유형 6개, 감정 3개, 긴급도 3개)을 지시문에 이미 적어 두었습니다. <b>"이 목록에서만 고르게"</b> 하는 것이 핵심입니다.</li>
+      <li>실행 결과의 평균 시간을 확인합니다.</li></ol>
+      <div class="say">"AI에게 자유롭게 쓰게 하지 않고 <b>목록에서 고르게</b> 하면, 작은 AI도 형식을 지킵니다."</div></div>
+    <div>
+      <div class="box ok"><h2>이렇게 나오면 성공</h2>
+        <code>my_lab\out\classified.csv</code>에 <b>20줄</b><br>
+        ✔ 유형·감정·긴급도가 <b>목록 안의 값만</b><br>
+        ✔ 1건당 평균 시간 출력 <span class="small">(집 PC 2B 약 3초 → 20건 약 1분)</span></div>
+      <div class="box ng" style="margin-top:10px"><h2>이렇게 나오면 → 이렇게</h2>
+        <b>목록 밖 라벨</b>(예: "보통 이상") → "JSON 스키마 enum으로 묶었는지 확인해 줘"<br>
+        <b>엑셀에서 한글 깨짐</b> → "utf-8-sig로 저장해 줘"</div>
+    </div>
+  </div>
+  <div class="bg"><b class="who">진행자</b>시간이 빠듯하면 지시문 3을 건너뛰고 바로 지시문 4(채점)로 가도 됩니다.</div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <span class="page">10</span>
+  <p class="tag"><b>지시해 보세요 3</b>애매한 건만 위로 · 15분</p>
+  <h1>지시문 3: 애매한 건만 큰 AI로 넘기게 해 보세요</h1>
+  <div class="grid">
+    <div class="box do"><h2>해 보세요</h2>
+      <ol><li><b>지시문 3</b>을 붙여 넣습니다.</li>
+      <li>"애매함"은 <b>AI가 아니라 코드 규칙</b>이 정합니다(서로 다른 유형의 단서 단어가 둘 이상).</li>
+      <li>결과 화면(<code>my_lab\out\report.html</code>)을 엽니다.</li></ol>
+      <div class="say">"비용 절감의 핵심 구조입니다. <b>쉬운 건 작은 AI가 끝내고, 애매한 것만 위로</b> 보냅니다."</div></div>
+    <div>
+      <div class="box ok"><h2>이렇게 나오면 성공</h2>
+        ✔ classified.csv에 <b>'정한 단계'</b> 열(2B / 4B / 클라우드)<br>
+        ✔ report.html에 단계별 건수: <b>2B가 대부분</b>, 4B·클라우드는 몇 건<br>
+        ✔ 로컬에서 끝낸 비율 <span class="small">(완성 예시 20건: 95%, 200건: 91.5%)</span></div>
+      <div class="box ng" style="margin-top:10px"><h2>참고</h2>"AI에게 확신이 몇 점이냐고 물어서 넘기면 안 되나요?" → 완성 예시에서 시험해 보니 <b>작은 AI의 확신 점수는 정답 여부와 관계가 없었습니다.</b> 그래서 코드 규칙을 씁니다.</div>
+    </div>
+  </div>
+  <div class="bg"><b class="who">진행자</b>상급자 결과의 "로컬에서 끝낸 비율"을 받아 적습니다: <span class="blank"></span> %</div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <span class="page">11</span>
+  <p class="tag"><b>지시해 보세요 4</b>채점 · 10분</p>
+  <h1>지시문 4: 정답과 맞춰 보게 해 보세요</h1>
+  <div class="grid">
+    <div class="box do"><h2>해 보세요</h2>
+      <ol><li><b>지시문 4</b>를 붙여 넣습니다.</li>
+      <li>채점 스크립트만 정답 폴더를 읽게 했습니다(프로그램이 정답을 미리 보면 안 되니까요).</li>
+      <li>라벨별 정확도와 <b>명확한 글 vs 애매한 글</b>의 차이를 봅니다.</li></ol>
+      <div class="say">"<b>유형은 잘 맞히는데 긴급도는 약합니다.</b> 이것이 작은 AI의 한계입니다. 정해진 목록에서 고르는 일은 로컬로, 미묘한 판단은 클라우드나 규칙으로."</div></div>
+    <div>
+      <div class="box ok"><h2>이렇게 나오면 성공 (대략의 범위)</h2>
+        <table><tr><th>라벨</th><th>완성 예시 2B (200건)</th></tr>
+        <tr><td>유형</td><td class="num">93%</td></tr>
+        <tr><td>감정</td><td class="num">70%</td></tr>
+        <tr><td>긴급도</td><td class="num">34%</td></tr></table>
+        <span class="small">20건이라 들쭉날쭉합니다. <b>유형이 가장 높고 긴급도가 가장 낮으면</b> 제대로 된 것입니다. 애매한 글에서는 유형 정확도가 떨어집니다.</span></div>
+    </div>
+  </div>
+  <div class="bg"><b class="who">진행자</b>받아 적기 — 유형 <span class="blank"></span> % · 감정 <span class="blank"></span> % · 긴급도 <span class="blank"></span> % · 20건 걸린 시간 <span class="blank"></span></div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <span class="page">12</span>
+  <p class="tag"><b class="free">지시해 보세요 5</b>자유 · 10~20분</p>
+  <h1>이제 해 보고 싶은 것을 직접 지시해 보세요</h1>
+  <div class="grid">
+    <div class="box do"><h2>예시 (지시문 5에 문장이 있습니다)</h2>
+      <ul><li><b>긴급도 고치기:</b> '급해요·오늘·당장' 같은 단어는 코드 규칙으로 먼저 정하고, 나머지만 AI에게 → 채점해서 전후 비교</li>
+      <li><b>튄 날 요약:</b> 문의 유형별 일별 건수에서 평소보다 2배 튄 날을 코드로 찾고, AI가 세 문장으로 요약</li>
+      <li><b>내 업무 아이디어:</b> 평소 반복하는 분류·정리 작업을 가짜 데이터로 흉내 내 보기</li></ul></div>
+    <div>
+      <div class="box ok"><h2>작은 AI에게 지시하는 요령 3가지</h2>
+        <ol><li><b>답은 짧게</b> — 한 줄 JSON, 설명 빼기 (느린 이유는 '쓰는 시간')</li>
+        <li><b>고를 값은 목록으로</b> — 자유롭게 쓰게 하지 않기</li>
+        <li><b>계산·검사는 코드가</b> — AI가 쓴 숫자는 코드로 다시 확인</li></ol></div>
+      <div class="say">"이 요령은 Claude 같은 큰 AI에게 일을 시킬 때도 그대로 통합니다."</div>
+    </div>
+  </div>
+  <div class="bg"><b class="who">진행자</b>시간을 보며 "마지막 하나만 더"로 정리 신호. 다음 장의 클라우드 비교를 위해 사내 Claude 채팅 창을 열어 둡니다.</div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <span class="page">13</span>
+  <p class="tag"><b class="end">비교</b>클라우드 AI와 비교 · 10분</p>
+  <h1>같은 20건을 Claude에게 시켜 보겠습니다</h1>
+  <div class="grid">
+    <div class="box do"><h2>순서</h2>
+      <ol><li><b>진행자</b>: 사내 Claude 채팅에 <b>지시문 6</b> + <code>voc.csv</code> 첫 21줄을 붙여 넣고 시간을 잽니다.</li>
+      <li><b>진행자</b>: Claude가 준 CSV를 상급자에게 보냅니다.</li>
+      <li><b>상급자</b>: <code>my_lab\out\claude_20.csv</code>로 저장 → AI 도구에 "<b>Claude 답도 채점해서 내 결과와 나란히 비교해 줘</b>"</li></ol></div>
+    <div>
+      <div class="box ok"><h2>볼 것</h2>
+        <table><tr><th></th><th>로컬 (오늘 만든 것)</th><th>Claude</th></tr>
+        <tr><td>20건 시간</td><td><span class="blank"></span></td><td><span class="blank"></span></td></tr>
+        <tr><td>유형</td><td><span class="blank"></span></td><td><span class="blank"></span></td></tr>
+        <tr><td>긴급도</td><td><span class="blank"></span></td><td><span class="blank"></span></td></tr>
+        <tr><td>비용</td><td>0원</td><td>사용량만큼</td></tr></table></div>
+      <div class="say">"<b>정확도 차이만큼이 클라우드의 값</b>이고, 로컬이 비슷하게 맞힌 부분이 <b>옮길 수 있는 부분</b>입니다."</div>
+    </div>
+  </div>
+  <div class="bg"><b class="who">진행자</b>Claude 답에 설명이 섞이면 "CSV만 다시"라고 요청합니다. 회사 데이터가 아니라 가짜 데이터라 붙여 넣어도 됩니다.</div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <span class="page">14</span>
+  <p class="tag"><b class="end">정리</b>오늘 본 것</p>
+  <h1>작은 로컬 AI가 잘하는 일, 못하는 일</h1>
+  <div class="grid">
+    <div class="box ok"><h2>잘하는 일 (로컬로 옮겨 볼 만함)</h2>
+      <ul><li><b>정해진 목록에서 고르기</b> — 문의 유형 93%, 쉬운 데이터의 열 의미 판단 전부 정답</li>
+      <li><b>애매한 것만 위로</b> — 로컬에서 <span class="num">91.5%</span> 처리, 그때 유형 정확도 <span class="num">97.3%</span></li>
+      <li><b>데이터가 밖으로 나가면 안 되는 일</b></li></ul>
+      <span class="small">집 PC 측정, 200건 기준</span></div>
+    <div class="box ng"><h2>못하는 일 (클라우드·사람이 필요)</h2>
+      <ul><li><b>미묘한 판단</b> — 긴급도 34% (2B)</li>
+      <li><b>스스로 조사하기</b> — 숨긴 사건 8개 중 2개만 찾음</li>
+      <li><b>숫자 예측</b> — AI가 직접 쓴 예측 오차 최대 29%, 지난주 복사보다 나쁨</li>
+      <li><b>프로그램 만들기 자체</b> — 오늘도 Claude가 만들었습니다</li></ul></div>
+  </div>
+  <div class="bg"><b class="who">진행자</b>오늘 상급자 숫자(10·11·13장 빈칸)를 여기 숫자 옆에 말로 붙입니다: "오늘 이 노트북에서는 ○%였습니다."</div>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <span class="page">15</span>
+  <p class="tag"><b class="end">결론</b>비용 판단</p>
+  <h1>"전부 대체"가 아니라 "덜 보내기"</h1>
+  <div class="flow">
+    <div><b>만드는 일</b>클라우드 AI(Claude·Devin)<br><span class="small">오늘처럼 한 번 만드는 비용</span></div>
+    <div><b>매일 반복하는 대량 분류</b>로컬 AI가 먼저<br><span class="small">사용료 0원, 데이터 안 나감</span></div>
+    <div><b>애매한 것·미묘한 판단</b>클라우드 AI로 넘김<br><span class="small">전체의 일부만</span></div>
+  </div>
+  <div class="grid one">
+    <div class="box"><h2>숫자로 (집 PC, 상담 문의 200건, 추정)</h2>
+      전부 클라우드로 보낼 때 대비 예상 비용 <span class="num">약 91% 절감</span> — 로컬이 91.5%를 끝내고 8.5%만 클라우드로.<br>
+      <span class="small">단, 클라우드 단계는 실제로 부르지 않았고 단가는 공개 표 기준입니다. 실제 업무 데이터·회사 노트북으로 다시 재야 확정됩니다.</span></div>
+  </div>
+  <div class="bg"><b class="who">진행자</b>질문이 나오면: "업무별 사용량을 알면 실제 금액을 계산할 수 있습니다. 그게 다음 단계입니다."</div>
+</section>
+
+<!-- 16 -->
+<section class="slide">
+  <span class="page">16</span>
+  <p class="tag"><b class="end">결정</b>다음에 정할 것</p>
+  <h1>네 가지만 정하고 마치겠습니다</h1>
+  <div class="grid one">
+    <div class="box do" style="font-size:19pt"><ol>
+      <li>오늘 <b>회사 노트북 숫자</b>로 결론을 확정해도 될까요?</li>
+      <li>로컬로 옮겨 볼 첫 후보를 <b>상담 문의 같은 대량 분류</b>로 정할까요? <span class="small">(실제 데이터에 쓰기 전 보안 검토 필요)</span></li>
+      <li>실제 업무에서 <b>클라우드와 정확도·비용을 비교</b>하는 실험을 해도 될까요? <span class="small">(클라우드 API 사용 승인 필요)</span></li>
+      <li>오늘 만든 분류기를 <b>완성할 다음 일정</b>은 언제로 할까요?</li></ol></div>
+  </div>
+  <div class="bg"><b class="who">진행자</b>내 노트북에서 메뉴 <kbd>11</kbd>을 누르면 개요·발표 슬라이드가 <b>이 노트북 속도와 오늘 결과</b>로 다시 만들어집니다. 끝나고 결과와 함께 요약 메일로 보냅니다.</div>
+</section>
+
+<!-- 17 -->
+<section class="slide">
+  <span class="page">17</span>
+  <p class="tag"><b class="info">부록</b>막혔을 때 한 장</p>
+  <h1>막혔을 때</h1>
+  <table>
+    <tr><th style="width:30%">상황</th><th>이렇게</th></tr>
+    <tr><td>실습 프로그램이 안 열리거나 실행이 막힘</td><td>회사 보안 정책. 진행자 노트북을 화면 공유로 계속 진행하고, "보안 확인"을 결정 항목에 추가</td></tr>
+    <tr><td>메뉴에서 "모델을 하나로 고를 수 없습니다"</td><td>모델 번호를 고를 때 Enter(=4B)를 눌렀는데 4B가 없는 경우. 2B 번호를 직접 누름</td></tr>
+    <tr><td>AI 도구가 "서버 연결 실패 / 포트 사용 중"</td><td>실습 메뉴(검은 창)를 닫고, AI에게 "이전 서버를 끄고 다시 실행해 줘"</td></tr>
+    <tr><td>AI 도구가 같은 오류를 반복</td><td>"오류 메시지 전체를 붙여 넣고, <code>llm_lab\</code>의 같은 기능을 참고해서 고쳐 줘"</td></tr>
+    <tr><td>너무 느림</td><td>"이 느림이 오늘 보여 드리려는 것"이라고 말하고, 건수를 10건으로 줄임</td></tr>
+    <tr><td>결과가 엉뚱함</td><td>좋은 장면입니다. "이게 작은 AI의 한계"라고 짚고 넘어감</td></tr>
+    <tr><td>시간이 모자람</td><td>지시문 3(넘기기)을 건너뛰고 4(채점) → 13장(비교) → 16장(결정)</td></tr>
+  </table>
+  <div class="bg"><b class="who">진행자</b>지시문 문서: github.com/Link-1214/local-llm-agent-lab → guide → SESSION_PROMPTS.md · 완성 예시 코드: <code>LocalLLMLab\llm_lab\</code></div>
+</section>
+
+</body></html>
