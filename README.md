@@ -16,6 +16,8 @@ GPU 없는 업무용 Windows 노트북에서, **내 PC 안에서 도는 작은 A
 
 서명 없는 프로그램이라 Windows가 "PC 보호" 경고를 띄우면 "추가 정보 → 실행"을 누릅니다. 회사 보안 정책이 막으면 아래처럼 직접 받습니다.
 
+**진행자용 자료 묶음:** [LocalLLMLab-0.1.0-session-kit.zip](https://github.com/Link-1214/local-llm-agent-lab/releases/download/v0.1.0/LocalLLMLab-0.1.0-session-kit.zip) — 화면 공유용 진행 화면, 상급자에게 보낼 지시문, 결과 보고 슬라이드, 진행 대본(목차: `00_README.md`).
+
 직접 받으려면 [Releases](../../releases)에서 아래 파일을 받습니다.
 
 | 파일 | 누구용 |
