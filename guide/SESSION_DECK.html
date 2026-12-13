@@ -9,6 +9,17 @@ body { font-family: 'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo','Noto 
 .slide { width: 16in; height: 9in; background: #f8fafc; position: relative; overflow: hidden; page-break-after: always; break-after: page;
   padding: 0.45in 0.6in 1.25in; margin: 0 auto 0.3in; display: flex; flex-direction: column; }
 @media print { body { background: none; } .slide { margin: 0; } }
+/* 진행자 메모: 기본 숨김. N 키(또는 진행자용 PDF)에서만 보임 */
+.bg { display: none; }
+body.show-notes .bg { display: block; }
+body:not(.show-notes) .slide { padding-bottom: 0.55in; }
+/* 발표 모드(화면): 한 장씩 창에 맞춰 보여 주고 ←/→로 넘김. 인쇄에는 적용하지 않음 */
+@media screen {
+  body.present { background: #0b1220; overflow: hidden; }
+  body.present .slide { display: none; position: fixed; left: 0; top: 0; margin: 0; transform-origin: 0 0;
+    transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--scale, 1)); }
+  body.present .slide.current { display: flex; }
+}
 .tag { font-size: 15pt; font-weight: 700; color: #475569; letter-spacing: 0.5px; margin-bottom: 4px; }
 .tag b { color: #fff; background: #2563eb; border-radius: 6px; padding: 2px 10px; margin-right: 8px; }
 .tag b.free { background: #9333ea; } .tag b.info { background: #475569; } .tag b.end { background: #0f766e; }
@@ -391,4 +402,37 @@ th { color: #475569; font-size: 14pt; }
   <div class="bg"><b class="who">진행자</b>지시문 문서: github.com/Link-1214/local-llm-agent-lab → guide → SESSION_PROMPTS.md · 완성 예시 코드: <code>LocalLLMLab\llm_lab\</code></div>
 </section>
 
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('section.slide'));
+  var index = 0;
+  document.body.classList.add('present');
+  function fit() {
+    var w = slides[0].offsetWidth || 1536, h = slides[0].offsetHeight || 864;
+    var scale = Math.min(window.innerWidth / w, window.innerHeight / h);
+    var root = document.documentElement.style;
+    root.setProperty('--scale', scale);
+    root.setProperty('--x', ((window.innerWidth - w * scale) / 2) + 'px');
+    root.setProperty('--y', ((window.innerHeight - h * scale) / 2) + 'px');
+  }
+  function show(n) {
+    index = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (slide, k) { slide.classList.toggle('current', k === index); });
+    if (history.replaceState) { history.replaceState(null, '', '#' + (index + 1)); }
+  }
+  document.addEventListener('keydown', function (event) {
+    var code = event.code || event.key;
+    if (code === 'ArrowRight' || code === 'PageDown' || code === 'Space' || code === 'Enter') { show(index + 1); event.preventDefault(); }
+    else if (code === 'ArrowLeft' || code === 'PageUp' || code === 'Backspace') { show(index - 1); event.preventDefault(); }
+    else if (code === 'Home') { show(0); } else if (code === 'End') { show(slides.length - 1); }
+    else if (code === 'KeyN') { document.body.classList.toggle('show-notes'); }
+  });
+  document.addEventListener('click', function (event) { show(event.clientX < window.innerWidth / 3 ? index - 1 : index + 1); });
+  window.addEventListener('resize', fit);
+  window.addEventListener('beforeprint', function () { document.body.classList.remove('present'); });
+  window.addEventListener('afterprint', function () { document.body.classList.add('present'); fit(); });
+  fit();
+  show((parseInt((location.hash || '#1').slice(1), 10) || 1) - 1);
+})();
+</script>
 </body></html>
