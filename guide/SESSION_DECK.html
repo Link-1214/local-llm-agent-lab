@@ -183,11 +183,11 @@ th { color: #475569; font-size: 14pt; }
   <div class="grid">
     <div class="box do"><h2>해 보세요 (준비 3가지)</h2>
       <ol><li><b>실습 메뉴(검은 창)는 닫습니다.</b> 같은 통로(포트 8091)를 쓰기 때문입니다.</li>
-      <li>브라우저로 지시문 문서를 엽니다(로그인 불필요):<br><code>github.com/Link-1214/local-llm-agent-lab</code> → <code>guide</code> → <code>SESSION_PROMPTS.md</code></li>
-      <li>Claude Code(또는 Devin)에서 <b><code>LocalLLMLab</code> 폴더</b>를 작업 폴더로 열고, <b>지시문 0(공통 규칙)</b>을 복사 버튼으로 붙여 넣습니다.</li></ol></div>
+      <li><b>지시문 파일</b>을 엽니다: 진행자가 보내 준 <code>SESSION_PROMPTS.txt</code>(메모장)<br><span class="small">또는 브라우저: <code>github.com/Link-1214/local-llm-agent-lab</code> → <code>guide</code> → <code>SESSION_PROMPTS.md</code> (상자마다 복사 버튼)</span></li>
+      <li>Claude Code(또는 Devin)에서 <b><code>LocalLLMLab</code> 폴더</b>를 작업 폴더로 열고, <b>지시문 0(공통 규칙)</b>을 복사해 붙여 넣습니다.</li></ol></div>
     <div>
       <div class="box ok"><h2>이렇게 나오면 성공</h2>AI가 규칙(my_lab 폴더에만 만들기, pip 금지, 정답 폴더 읽지 않기)을 알겠다고 답합니다.</div>
-      <div class="box ng" style="margin-top:10px"><h2>이렇게 나오면 → 이렇게</h2><b>폴더 위치를 모름</b> → 보통 <code>C:\Users\(이름)\LocalLLMLab</code><br><b>GitHub 접속이 막힘</b> → 진행자가 지시문을 메신저로 보내 줌</div>
+      <div class="box ng" style="margin-top:10px"><h2>이렇게 나오면 → 이렇게</h2><b>폴더 위치를 모름</b> → 보통 <code>C:\Users\(이름)\LocalLLMLab</code><br><b>파일을 못 받음</b> → 진행자가 지시문을 하나씩 메신저로 보내 줌</div>
     </div>
   </div>
   <div class="bg"><b class="who">진행자</b>이제부터 상급자 화면을 함께 봅니다. 막혀도 답을 바로 주지 말고 <b>"오류 메시지를 그대로 AI에게 붙여 넣어 보세요"</b>라고 유도합니다.</div>
@@ -314,10 +314,10 @@ th { color: #475569; font-size: 14pt; }
   <p class="tag"><b class="end">비교</b>클라우드 AI와 비교 · 10분</p>
   <h1>같은 20건을 Claude에게 시켜 보겠습니다</h1>
   <div class="grid">
-    <div class="box do"><h2>순서</h2>
-      <ol><li><b>진행자</b>: 사내 Claude 채팅에 <b>지시문 6</b> + <code>voc.csv</code> 첫 21줄을 붙여 넣고 시간을 잽니다.</li>
-      <li><b>진행자</b>: Claude가 준 CSV를 상급자에게 보냅니다.</li>
-      <li><b>상급자</b>: <code>my_lab\out\claude_20.csv</code>로 저장 → AI 도구에 "<b>Claude 답도 채점해서 내 결과와 나란히 비교해 줘</b>"</li></ol></div>
+    <div class="box do"><h2>해 보세요</h2>
+      <ol><li>같은 20건을 <b>클라우드 AI(Claude)</b>에도 맡깁니다. Claude의 답(CSV)을 받으면</li>
+      <li><code>my_lab\out\claude_20.csv</code>로 저장합니다.</li>
+      <li>AI 도구에 지시합니다:<br>"<b><code>my_lab\out\claude_20.csv</code> 도 채점해서, 내 결과와 나란히 비교해 줘</b>" (지시문 6의 마지막 상자)</li></ol></div>
     <div>
       <div class="box ok"><h2>볼 것</h2>
         <table><tr><th></th><th>로컬 (오늘 만든 것)</th><th>Claude</th></tr>
@@ -328,7 +328,7 @@ th { color: #475569; font-size: 14pt; }
       <div class="say">"<b>정확도 차이만큼이 클라우드의 값</b>이고, 로컬이 비슷하게 맞힌 부분이 <b>옮길 수 있는 부분</b>입니다."</div>
     </div>
   </div>
-  <div class="bg"><b class="who">진행자</b>Claude 답에 설명이 섞이면 "CSV만 다시"라고 요청합니다. 회사 데이터가 아니라 가짜 데이터라 붙여 넣어도 됩니다.</div>
+  <div class="bg"><b class="who">진행자</b>① 사내 Claude 채팅에 지시문 6 + <code>voc.csv</code> 첫 21줄(메모장으로 열어 복사)을 붙여 넣고 <b>시간을 잽니다</b>. ② 답에 설명이 섞이면 "CSV만 다시". ③ 받은 CSV를 상급자에게 메신저로 보냅니다. 가짜 데이터라 붙여 넣어도 됩니다.</div>
 </section>
 
 <!-- 14 -->
@@ -366,27 +366,12 @@ th { color: #475569; font-size: 14pt; }
       전부 클라우드로 보낼 때 대비 예상 비용 <span class="num">약 91% 절감</span> — 로컬이 91.5%를 끝내고 8.5%만 클라우드로.<br>
       <span class="small">단, 클라우드 단계는 실제로 부르지 않았고 단가는 공개 표 기준입니다. 실제 업무 데이터·회사 노트북으로 다시 재야 확정됩니다.</span></div>
   </div>
-  <div class="bg"><b class="who">진행자</b>질문이 나오면: "업무별 사용량을 알면 실제 금액을 계산할 수 있습니다. 그게 다음 단계입니다."</div>
+  <div class="bg"><b class="who">진행자</b>질문이 나오면: "업무별 사용량을 알면 실제 금액을 계산할 수 있습니다." 끝난 뒤 내 노트북에서 메뉴 <kbd>11</kbd>을 누르면 개요·발표 슬라이드가 <b>이 노트북 속도와 오늘 결과</b>로 다시 만들어집니다(요약 메일에 첨부).</div>
 </section>
 
 <!-- 16 -->
 <section class="slide">
   <span class="page">16</span>
-  <p class="tag"><b class="end">결정</b>다음에 정할 것</p>
-  <h1>네 가지만 정하고 마치겠습니다</h1>
-  <div class="grid one">
-    <div class="box do" style="font-size:19pt"><ol>
-      <li>오늘 <b>회사 노트북 숫자</b>로 결론을 확정해도 될까요?</li>
-      <li>로컬로 옮겨 볼 첫 후보를 <b>상담 문의 같은 대량 분류</b>로 정할까요? <span class="small">(실제 데이터에 쓰기 전 보안 검토 필요)</span></li>
-      <li>실제 업무에서 <b>클라우드와 정확도·비용을 비교</b>하는 실험을 해도 될까요? <span class="small">(클라우드 API 사용 승인 필요)</span></li>
-      <li>오늘 만든 분류기를 <b>완성할 다음 일정</b>은 언제로 할까요?</li></ol></div>
-  </div>
-  <div class="bg"><b class="who">진행자</b>내 노트북에서 메뉴 <kbd>11</kbd>을 누르면 개요·발표 슬라이드가 <b>이 노트북 속도와 오늘 결과</b>로 다시 만들어집니다. 끝나고 결과와 함께 요약 메일로 보냅니다.</div>
-</section>
-
-<!-- 17 -->
-<section class="slide">
-  <span class="page">17</span>
   <p class="tag"><b class="info">부록</b>막혔을 때 한 장</p>
   <h1>막혔을 때</h1>
   <table>
@@ -397,7 +382,7 @@ th { color: #475569; font-size: 14pt; }
     <tr><td>AI 도구가 같은 오류를 반복</td><td>"오류 메시지 전체를 붙여 넣고, <code>llm_lab\</code>의 같은 기능을 참고해서 고쳐 줘"</td></tr>
     <tr><td>너무 느림</td><td>"이 느림이 오늘 보여 드리려는 것"이라고 말하고, 건수를 10건으로 줄임</td></tr>
     <tr><td>결과가 엉뚱함</td><td>좋은 장면입니다. "이게 작은 AI의 한계"라고 짚고 넘어감</td></tr>
-    <tr><td>시간이 모자람</td><td>지시문 3(넘기기)을 건너뛰고 4(채점) → 13장(비교) → 16장(결정)</td></tr>
+    <tr><td>시간이 모자람</td><td>지시문 3(넘기기)을 건너뛰고 4(채점) → 13장(비교) → 15장(결론)</td></tr>
   </table>
   <div class="bg"><b class="who">진행자</b>지시문 문서: github.com/Link-1214/local-llm-agent-lab → guide → SESSION_PROMPTS.md · 완성 예시 코드: <code>LocalLLMLab\llm_lab\</code></div>
 </section>
