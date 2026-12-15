@@ -23,6 +23,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ROOT_FOLDER = "LocalLLMLab_SessionKit"
 KIT_FILES = (
+    ("guide/SESSION_FLOW.html", "00_FLOW.html"),
     ("guide/SESSION_DECK.html", "01_SESSION_DECK.html"),
     ("guide/SESSION_DECK.pdf", "01_SESSION_DECK.pdf"),
     ("guide/SESSION_DECK_NOTES.pdf", "02_SESSION_DECK_NOTES.pdf"),
@@ -42,6 +43,7 @@ INDEX_TEXT = """# 로컬 LLM 실습 진행 자료
 
 | 파일 | 언제 | 누가 보나 |
 |---|---|---|
+| `00_FLOW.html` | **진행 순서도.** 무엇을 어떤 순서로 하고, 막히면 어떻게 하는지 한 장으로 | 진행자 |
 | `01_SESSION_DECK.html` | **실습 당일 화면 공유.** 브라우저로 열고 ←/→로 넘김, N 키로 진행자 메모 켜기·끄기, F11 전체 화면 | 함께 |
 | `01_SESSION_DECK.pdf` | 같은 진행 화면의 PDF(진행자 메모 없음) | 함께 |
 | `02_SESSION_DECK_NOTES.pdf` | 진행 화면 + 장마다 진행자가 뒤에서 할 일·받아 적을 칸. 휴대폰이나 두 번째 화면에 | 진행자 |

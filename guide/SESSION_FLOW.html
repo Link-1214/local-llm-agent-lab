@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실습 진행 순서도</title>
+<style>
+:root { --ink:#0f172a; --muted:#64748b; --line:#cbd5e1; --bg:#f8fafc;
+  --step:#2563eb; --step-bg:#eff6ff; --ai:#7c3aed; --ai-bg:#f5f3ff; --q:#d97706; --q-bg:#fffbeb;
+  --no:#ea580c; --no-bg:#fff7ed; --ok:#16a34a; --ok-bg:#f0fdf4; --me:#475569; --me-bg:#f1f5f9; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo','Noto Sans KR',sans-serif; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 28px 28px 60px; }
+header h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -0.5px; }
+header p { margin: 0; color: var(--muted); font-size: 15px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 16px 0 6px; font-size: 13.5px; color: #334155; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chip { width: 18px; height: 14px; border-radius: 4px; display: inline-block; border: 2px solid; }
+.chip.step { background: var(--step-bg); border-color: var(--step); }
+.chip.ai { background: var(--ai-bg); border-color: var(--ai); }
+.chip.q { background: var(--q-bg); border-color: var(--q); transform: rotate(45deg) scale(.75); }
+.chip.no { background: var(--no-bg); border-color: var(--no); }
+.chip.me { background: var(--me-bg); border-color: var(--me); border-style: dashed; }
+.chip.ok { background: var(--ok-bg); border-color: var(--ok); }
+
+.cols { display: grid; grid-template-columns: 96px minmax(360px, 1fr) 300px 330px; column-gap: 18px; }
+.colhead { font-size: 12.5px; font-weight: 700; color: var(--muted); text-transform: none; padding: 14px 0 6px; border-bottom: 2px solid var(--line); margin-bottom: 6px; }
+
+.phase { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin: 26px 0 8px; }
+.phase b { background: var(--ink); color: #fff; border-radius: 999px; padding: 5px 14px; font-size: 15px; }
+.phase span { color: var(--muted); font-size: 14px; }
+.phase::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+.row { display: contents; }
+.slide { font-size: 12.5px; color: var(--muted); padding-top: 12px; text-align: right; line-height: 1.35; }
+.slide b { display: inline-block; background: #e2e8f0; color: #1e293b; border-radius: 6px; padding: 2px 8px; font-size: 13px; }
+
+.main { display: flex; flex-direction: column; align-items: center; position: relative; padding: 0 0 22px; }
+.main::after { content: ""; position: absolute; left: 50%; bottom: 0; height: 22px; width: 2px; background: var(--line); }
+.main::before { content: ""; position: absolute; left: calc(50% - 6px); bottom: -2px; border: 6px solid transparent; border-top: 8px solid var(--line); border-bottom: 0; }
+.main.last::after, .main.last::before { display: none; }
+
+.node { width: 100%; max-width: 520px; border-radius: 12px; padding: 11px 16px; font-size: 15px; line-height: 1.5; border: 2px solid; background: #fff; }
+.node h3 { margin: 0 0 2px; font-size: 15.5px; }
+.node.step { background: var(--step-bg); border-color: var(--step); }
+.node.ai { background: var(--ai-bg); border-color: var(--ai); }
+.node.ok { background: var(--ok-bg); border-color: var(--ok); }
+.node.start { background: var(--ink); color: #fff; border-color: var(--ink); text-align: center; border-radius: 999px; max-width: 320px; }
+kbd { font-family: Consolas,'D2Coding',monospace; background: var(--ink); color: #fff; border-radius: 4px; padding: 0 6px; font-size: 13px; }
+code { font-family: Consolas,'D2Coding',monospace; background: rgba(15,23,42,.06); border-radius: 4px; padding: 0 4px; font-size: 13px; }
+.screen { font-family: Consolas,'D2Coding',monospace; font-size: 12.5px; background: #0f172a; color: #e2e8f0; border-radius: 6px; padding: 5px 9px; margin-top: 5px; white-space: pre-wrap; }
+
+.diamond-wrap { display: flex; align-items: center; justify-content: center; width: 100%; position: relative; }
+.diamond { width: 250px; min-height: 92px; background: var(--q-bg); border: 2px solid var(--q); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; font-weight: 700; padding: 18px 44px; line-height: 1.35; }
+.diamond-border { position: relative; }
+.diamond-border::before { content: ""; position: absolute; inset: -2px; background: var(--q); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); z-index: 0; }
+.diamond-border .diamond { position: relative; z-index: 1; border: none; margin: 2px; }
+.yes { font-size: 12px; color: var(--ok); font-weight: 700; position: absolute; left: calc(50% + 8px); bottom: -20px; }
+.to-no { position: absolute; right: -18px; top: 50%; width: calc(50% - 125px + 18px); height: 2px; background: var(--no); }
+.to-no::after { content: "아니오"; position: absolute; right: 4px; top: -18px; font-size: 12px; color: var(--no); font-weight: 700; }
+
+.branch { padding-bottom: 22px; display: flex; align-items: center; }
+.branch .node { border-color: var(--no); background: var(--no-bg); font-size: 13.5px; }
+.branch .node h3 { color: var(--no); font-size: 14px; }
+.me { padding-bottom: 22px; }
+.me .card { border: 2px dashed var(--me); background: var(--me-bg); border-radius: 12px; padding: 10px 14px; font-size: 13.5px; line-height: 1.5; color: #334155; }
+.me .card h3 { margin: 0 0 3px; font-size: 13.5px; color: var(--me); }
+.empty { }
+.say { margin-top: 6px; font-size: 13.5px; color: #1e3a8a; border-left: 3px solid var(--step); padding-left: 8px; }
+.loop { font-size: 12.5px; color: var(--no); margin-top: 4px; }
+
+footer { margin-top: 28px; color: var(--muted); font-size: 13px; }
+@media print { body { background: #fff; } .wrap { padding: 12px; } }
+</style></head>
+<body><div class="wrap">
+<header>
+  <h1>실습 진행 순서도</h1>
+  <p>진행 화면(<code>01_SESSION_DECK.html</code>) 16장과 같은 순서입니다. 가운데 줄만 따라가고, 마름모에서 "아니오"면 오른쪽 대처를 봅니다. 맨 오른쪽은 같은 시간에 진행자가 뒤에서 할 일입니다.</p>
+  <div class="legend">
+    <span><i class="chip step"></i>상급자가 할 일</span>
+    <span><i class="chip ai"></i>AI 도구(Claude·Devin)에게 지시</span>
+    <span><i class="chip q"></i>제대로 됐나? (판단)</span>
+    <span><i class="chip no"></i>아니오일 때 대처</span>
+    <span><i class="chip me"></i>진행자가 뒤에서</span>
+    <span><i class="chip ok"></i>도착점</span>
+  </div>
+</header>
+
+<div class="cols">
+  <div class="colhead">진행 화면</div><div class="colhead" style="text-align:center">상급자 · 순서</div><div class="colhead">아니오일 때</div><div class="colhead">진행자 (뒤에서)</div>
+
+  <!-- ===== 시작 ===== -->
+  <div class="phase"><b>시작</b><span>1~3장 · 약 10분 · 개념</span></div>
+  <div class="row">
+    <div class="slide"><b>1~2장</b><br>5분</div>
+    <div class="main"><div class="node start">시작: 화면 공유로 진행 화면 띄우기</div></div>
+    <div class="branch empty"></div>
+    <div class="me"><div class="card"><h3>준비</h3>두 노트북 모두 바탕화면의 <b>'로컬 LLM 실습'</b>을 열어 둠. 진행 화면은 F11 전체 화면, 진행자 메모는 <kbd>N</kbd>으로 꺼 둠</div></div>
+  </div>
+  <div class="row">
+    <div class="slide"><b>2~3장</b><br>5분</div>
+    <div class="main"><div class="node step"><h3>오늘의 질문 · 개념 세 가지</h3>로컬 AI(무료·데이터 안 나감·느림, 초당 12~25토큰) → 에이전트(스스로 고르고 넘김) → <b>AI는 판단만, 계산·검사는 코드가</b>
+      <div class="say">"오늘은 이 세 번째 원칙을 직접 지시하며 만들어 봅니다."</div></div></div>
+    <div class="branch empty"></div>
+    <div class="me empty"></div>
+  </div>
+
+  <!-- ===== 맛보기 ===== -->
+  <div class="phase"><b>① 맛보기</b><span>4~6장 · 약 15분 · 완성된 AI 에이전트 돌려 보기</span></div>
+  <div class="row">
+    <div class="slide"><b>4장</b><br>3분</div>
+    <div class="main"><div class="node step"><h3>점검과 데이터</h3>메뉴 <kbd>9</kbd> Enter → <kbd>1</kbd> Enter → <kbd>a</kbd> Enter</div></div>
+    <div class="branch empty"></div>
+    <div class="me"><div class="card"><h3>같이</h3>내 노트북도 <kbd>9</kbd> → <kbd>1</kbd> → <kbd>a</kbd>, 끝나면 <kbd>7</kbd>(속도 측정) 걸어 두기 — 몇 분, 이 노트북의 실제 속도</div></div>
+  </div>
+  <div class="row">
+    <div class="slide"></div>
+    <div class="main"><div class="diamond-wrap"><div class="diamond-border"><div class="diamond">"모두 정상입니다"<br>+ 데이터 "생성 완료"?</div></div><i class="to-no"></i><span class="yes">예</span></div></div>
+    <div class="branch"><div class="node"><h3>막히면</h3>"틀림" → 설치 파일 다시 실행<br>창이 바로 꺼짐·차단 → <b>진행자 노트북 화면 공유로 계속</b><br>4B만 "없음" → 정상(2B만 받은 경우)</div></div>
+    <div class="me empty"></div>
+  </div>
+  <div class="row">
+    <div class="slide"><b>5장</b><br>5분</div>
+    <div class="main"><div class="node step"><h3>완성된 에이전트 돌려 보기</h3><kbd>10</kbd> Enter → <kbd>Enter</kbd>(단계 넘기기) → <kbd>20</kbd> Enter<br><span style="font-size:13px">4B를 안 받았으면 둘째에서 <kbd>2</kbd>(전부 2B)</span>
+      <div class="say">"지금 기다린 이 시간이 로컬 AI의 비용입니다."</div></div></div>
+    <div class="branch empty"></div>
+    <div class="me"><div class="card"><h3>비교용</h3>내 노트북에서 <kbd>10</kbd> → <kbd>3</kbd>(전부 4B) → <kbd>20</kbd> — 큰 모델만 썼을 때의 시간·정확도</div></div>
+  </div>
+  <div class="row">
+    <div class="slide"></div>
+    <div class="main"><div class="diamond-wrap"><div class="diamond-border"><div class="diamond">"로컬에서 끝냄 ○%"<br>줄과 결과 화면?</div></div><i class="to-no"></i><span class="yes">예</span></div></div>
+    <div class="branch"><div class="node"><h3>막히면</h3>"모델을 하나로 고를 수 없습니다" → 4B가 없는데 넘기기를 고름 → <kbd>2</kbd>(전부 2B)로 다시<br>너무 느림 → 10건으로 줄이기</div></div>
+    <div class="me empty"></div>
+  </div>
+  <div class="row">
+    <div class="slide"><b>6장</b><br>5분</div>
+    <div class="main"><div class="node step"><h3>결과 읽기</h3>결과 화면(단계별 건수·예상 비용) → <kbd>8</kbd> Enter(채점표)의 <b>voc</b> 줄
+      <div class="screen">로컬 95.0% … (유형 100%, 감정 79%, 긴급도 53%)</div>
+      <div class="say">"유형은 잘 맞히고 긴급도는 약합니다."</div></div></div>
+    <div class="branch empty"></div>
+    <div class="me"><div class="card">내 '전부 4B' 결과를 <kbd>8</kbd>로 열어 긴급도·시간 차이를 한마디</div></div>
+  </div>
+
+  <!-- ===== 직접 만들기 ===== -->
+  <div class="phase"><b>② 직접 만들기</b><span>7~12장 · 약 60분 · Claude·Devin에게 지시</span></div>
+  <div class="row">
+    <div class="slide"><b>7장</b><br>5분</div>
+    <div class="main"><div class="node step"><h3>준비 3가지</h3>① 실습 메뉴(검은 창) <b>닫기</b> ② 지시문 파일(<code>SESSION_PROMPTS.txt</code>) 열기 ③ AI 도구에서 <code>LocalLLMLab</code> 폴더 열기</div></div>
+    <div class="branch empty"></div>
+    <div class="me"><div class="card"><h3>전달</h3><code>03_SESSION_PROMPTS.txt</code>를 메신저로 보내기</div></div>
+  </div>
+  <div class="row">
+    <div class="slide"></div>
+    <div class="main"><div class="node ai"><h3>지시문 0 · 공통 규칙 붙여 넣기</h3>my_lab에만 만들기 · pip 금지 · 정답 폴더 읽지 않기</div></div>
+    <div class="branch empty"></div>
+    <div class="me empty"></div>
+  </div>
+  <div class="row">
+    <div class="slide"><b>8장</b><br>10~15분</div>
+    <div class="main"><div class="node ai"><h3>지시문 1 · 로컬 AI 켜고 말 걸기</h3>→ <code>my_lab\llm.py</code>. 실행해도 되냐고 물으면 <b>허용</b></div></div>
+    <div class="branch empty"></div>
+    <div class="me"><div class="card"><h3>예시 준비</h3>내 노트북에서 <kbd>4</kbd>(대시보드) → <code>cs_tickets</code> → <b>2B 번호</b>(Enter만 누르면 4B) — 마지막에 "이런 것도 된다"</div></div>
+  </div>
+  <div class="row">
+    <div class="slide"></div>
+    <div class="main"><div class="diamond-wrap"><div class="diamond-border"><div class="diamond">2B·4B가 각각<br>두 문장 + 시간?</div></div><i class="to-no"></i><span class="yes">예</span></div></div>
+    <div class="branch"><div class="node"><h3>막히면</h3>"연결 실패·포트 사용 중" → 검은 창 닫고 "이전 서버 끄고 다시"<br>그 밖의 오류 → <b>오류 전체를 AI에게 붙여 넣기</b><div class="loop">↻ 15분 넘으면 "<code>llm_lab\core\llm.py</code> 참고해서 고쳐 줘"</div></div></div>
+    <div class="me empty"></div>
+  </div>
+  <div class="row">
+    <div class="slide"><b>9장</b><br>15분</div>
+    <div class="main"><div class="node ai"><h3>지시문 2 · 2B로 20건 분류</h3>→ <code>my_lab\out\classified.csv</code> · 라벨은 목록에서만</div></div>
+    <div class="branch empty"></div>
+    <div class="me empty"></div>
+  </div>
+  <div class="row">
+    <div class="slide"></div>
+    <div class="main"><div class="diamond-wrap"><div class="diamond-border"><div class="diamond">20줄 · 목록 안의<br>라벨만?</div></div><i class="to-no"></i><span class="yes">예</span></div></div>
+    <div class="branch"><div class="node"><h3>막히면</h3>목록 밖 라벨 → "JSON 스키마 enum으로 묶어 줘"<br>엑셀 한글 깨짐 → "utf-8-sig로 저장해 줘"</div></div>
+    <div class="me empty"></div>
+  </div>
+  <div class="row">
+    <div class="slide"></div>
+    <div class="main"><div class="diamond-wrap"><div class="diamond-border"><div class="diamond">시간이<br>넉넉한가?</div></div><i class="to-no"></i><span class="yes">예</span></div></div>
+    <div class="branch"><div class="node"><h3>빠듯하면</h3>지시문 3을 건너뛰고 <b>지시문 4(채점)로</b></div></div>
+    <div class="me empty"></div>
+  </div>
+  <div class="row">
+    <div class="slide"><b>10장</b><br>15분</div>
+    <div class="main"><div class="node ai"><h3>지시문 3 · 애매한 건만 4B로 넘기기</h3>"애매함"은 코드 규칙이 정함 → classified.csv에 '정한 단계', <code>report.html</code>
+      <div class="say">"쉬운 건 작은 AI가 끝내고, 애매한 것만 위로. 비용 절감의 핵심 구조입니다."</div></div></div>
+    <div class="branch empty"></div>
+    <div class="me"><div class="card">받아 적기: 로컬에서 끝낸 비율 ____ %</div></div>
+  </div>
+  <div class="row">
+    <div class="slide"><b>11장</b><br>10분</div>
+    <div class="main"><div class="node ai"><h3>지시문 4 · 채점</h3>정답과 맞춰 라벨별 정확도, 명확한 글 vs 애매한 글</div></div>
+    <div class="branch empty"></div>
+    <div class="me"><div class="card">받아 적기: 유형 ___ % · 감정 ___ % · 긴급도 ___ % · 20건 시간 ___</div></div>
+  </div>
+  <div class="row">
+    <div class="slide"></div>
+    <div class="main"><div class="diamond-wrap"><div class="diamond-border"><div class="diamond">유형이 가장 높고<br>긴급도가 가장 낮음?</div></div><i class="to-no"></i><span class="yes">예 = 제대로 됨</span></div></div>
+    <div class="branch"><div class="node"><h3>다르게 나오면</h3>20건이라 들쭉날쭉할 수 있음 → "그래도 긴급도는 약하죠"로 짚고 진행. 정확도가 0이면 문의번호로 맞췄는지 AI에게 확인</div></div>
+    <div class="me empty"></div>
+  </div>
+  <div class="row">
+    <div class="slide"><b>12장</b><br>10~20분</div>
+    <div class="main"><div class="node ai"><h3>지시문 5 · 하고 싶은 걸 직접 지시 (자유)</h3>예: 긴급도를 코드 규칙으로 고치고 전후 비교 / 튄 날 세 문장 요약<br>요령: 답은 짧게 · 고를 값은 목록으로 · 계산·검사는 코드가</div></div>
+    <div class="branch empty"></div>
+    <div class="me"><div class="card"><h3>다음 준비</h3>사내 Claude 채팅 창 열어 두기, <code>voc.csv</code>를 메모장으로 열어 첫 21줄 복사해 두기</div></div>
+  </div>
+
+  <!-- ===== 비교·정리 ===== -->
+  <div class="phase"><b>③ 비교·정리</b><span>13~15장 · 약 15분</span></div>
+  <div class="row">
+    <div class="slide"><b>13장</b><br>10분</div>
+    <div class="main"><div class="node step"><h3>같은 20건을 Claude와 비교</h3>진행자에게 받은 Claude 답을 <code>my_lab\out\claude_20.csv</code>로 저장 → AI 도구에 "<b>이것도 채점해서 내 결과와 나란히 비교해 줘</b>"</div></div>
+    <div class="branch empty"></div>
+    <div class="me"><div class="card"><h3>Claude에 맡기기</h3>① 지시문 6 + 21줄 붙여 넣고 <b>시간 재기</b> ② 설명이 섞이면 "CSV만 다시" ③ 받은 CSV를 상급자에게 전송</div></div>
+  </div>
+  <div class="row">
+    <div class="slide"></div>
+    <div class="main"><div class="diamond-wrap"><div class="diamond-border"><div class="diamond">로컬 vs Claude<br>표가 채워졌나?</div></div><i class="to-no"></i><span class="yes">예</span></div></div>
+    <div class="branch"><div class="node"><h3>막히면</h3>Claude 답 형식이 달라 채점 실패 → "열 이름을 문의번호,유형,감정,긴급도로 맞춰 줘"</div></div>
+    <div class="me empty"></div>
+  </div>
+  <div class="row">
+    <div class="slide"><b>14~15장</b><br>5분</div>
+    <div class="main"><div class="node step"><h3>정리와 결론</h3>잘하는 일(목록에서 고르기) / 못하는 일(미묘한 판단·조사·숫자) → <b>"전부 대체"가 아니라 "덜 보내기"</b></div></div>
+    <div class="branch empty"></div>
+    <div class="me"><div class="card">오늘 받아 적은 숫자를 화면 숫자 옆에 말로 붙이기: "오늘 이 노트북에서는 ○%"</div></div>
+  </div>
+  <div class="row">
+    <div class="slide"></div>
+    <div class="main last"><div class="node ok" style="text-align:center"><h3>도착: 손에 남는 것</h3>내가 지시해 만든 분류기(<code>my_lab\</code>) · 로컬 처리 비율과 정확도 · Claude와의 비교</div></div>
+    <div class="branch empty"></div>
+    <div class="me"><div class="card"><h3>끝나고</h3>내 노트북에서 <kbd>8</kbd>(채점표) → <kbd>11</kbd>(이 노트북 숫자로 슬라이드 재생성) → 요약 메일(<code>05_PLAYBOOK.md</code> 6장 양식)</div></div>
+  </div>
+</div>
+
+<footer>막혔을 때 전체 목록은 진행 화면 16장. 숫자 예시는 집 PC 측정값이며 회사 노트북은 더 느릴 수 있습니다.</footer>
+</div></body></html>
