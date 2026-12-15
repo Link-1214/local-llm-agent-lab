@@ -26,6 +26,8 @@ KIT_FILES = (
     ("guide/SESSION_FLOW.html", "00_FLOW.html"),
     ("guide/SESSION_DECK.html", "01_SESSION_DECK.html"),
     ("guide/SESSION_DECK.pdf", "01_SESSION_DECK.pdf"),
+    ("guide/TALK_SCRIPT.html", "02_TALK_SCRIPT.html"),
+    ("guide/TALK_SCRIPT.pdf", "02_TALK_SCRIPT.pdf"),
     ("guide/SESSION_DECK_NOTES.pdf", "02_SESSION_DECK_NOTES.pdf"),
     ("guide/SESSION_PROMPTS.txt", "03_SESSION_PROMPTS.txt"),
     ("guide/SESSION_PROMPTS.md", "03_SESSION_PROMPTS.md"),
@@ -46,11 +48,12 @@ INDEX_TEXT = """# 로컬 LLM 실습 진행 자료
 | `00_FLOW.html` | **진행 순서도.** 무엇을 어떤 순서로 하고, 막히면 어떻게 하는지 한 장으로 | 진행자 |
 | `01_SESSION_DECK.html` | **실습 당일 화면 공유.** 브라우저로 열고 ←/→로 넘김, N 키로 진행자 메모 켜기·끄기, F11 전체 화면 | 함께 |
 | `01_SESSION_DECK.pdf` | 같은 진행 화면의 PDF(진행자 메모 없음) | 함께 |
+| `02_TALK_SCRIPT.html` / `.pdf` | **진행 대본.** 진행 화면 16장마다 그대로 읽을 말, 상급자가 할 일, 확인 기준, 진행자가 뒤에서 할 일, 예상 질문 | 진행자 |
 | `02_SESSION_DECK_NOTES.pdf` | 진행 화면 + 장마다 진행자가 뒤에서 할 일·받아 적을 칸. 휴대폰이나 두 번째 화면에 | 진행자 |
 | `03_SESSION_PROMPTS.txt` | **상급자에게 보낼 지시문 파일.** 메모장으로 열어 점선 사이 글을 복사해 AI 도구에 붙여 넣음 | 상급자 |
 | `03_SESSION_PROMPTS.md` | 같은 지시문(마크다운). GitHub에서는 상자마다 복사 버튼이 있음 | 상급자 |
 | `04_RESULTS_DECK.pdf` / `.html` | 측정 결과 보고 슬라이드 18장(집 PC, 측정 18칸·VOC 200건). 결과를 보여 줄 때 | 함께 |
-| `05_PLAYBOOK.md` | 진행 대본·연출 설명서(사전 준비, 분 단위 대사, 막혔을 때, 예상 질문, 사후 메일 양식) | 진행자 |
+| `05_PLAYBOOK.md` | (이전판, 참고) 결과 보고 슬라이드 기준의 긴 진행 대본. 사후 요약 메일 양식은 6장 | 진행자 |
 | `06_GUIDE_STEPS.md` | 따라하기 0~8단계 전체(앱별 지시문 포함) | 진행자·상급자 |
 | `07_*.md` | 측정 문서: 측정표, VOC·라우터, 속도 | 참고 |
 

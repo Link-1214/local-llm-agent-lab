@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>진행 대본 — 로컬 AI로 직접 만들어 보기</title>
+<style>
+@page { size: A4; margin: 14mm 14mm 16mm; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f8fafc; color: #0f172a; font-family: 'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo','Noto Sans KR',sans-serif; line-height: 1.6; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 28px 24px 60px; }
+h1 { font-size: 27px; margin: 0 0 4px; letter-spacing: -0.5px; }
+.sub { color: #64748b; margin: 0 0 18px; font-size: 14px; }
+.top { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 18px; margin-bottom: 18px; font-size: 14px; }
+.top table { width: 100%; border-collapse: collapse; }
+.top td { padding: 4px 6px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.top td:first-child { white-space: nowrap; font-weight: 700; color: #334155; width: 120px; }
+h2.part { margin: 26px 0 10px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+h2.part b { background: #0f172a; color: #fff; border-radius: 999px; padding: 3px 12px; font-size: 14px; }
+h2.part span { color: #64748b; font-size: 13.5px; font-weight: 400; }
+.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; break-inside: avoid; page-break-inside: avoid; }
+.card h3 { margin: 0 0 8px; font-size: 16.5px; display: flex; align-items: baseline; gap: 8px; }
+.card h3 .no { background: #2563eb; color: #fff; border-radius: 6px; padding: 1px 8px; font-size: 13px; }
+.card h3 .time { margin-left: auto; color: #64748b; font-size: 12.5px; font-weight: 400; }
+.say { background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 6px; padding: 8px 12px; margin: 6px 0; font-size: 15px; }
+.say p { margin: 4px 0; }
+.lab { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 4px; padding: 0 6px; margin-right: 6px; }
+.lab.do { background: #dbeafe; color: #1d4ed8; } .lab.ok { background: #dcfce7; color: #15803d; } .lab.me { background: #e2e8f0; color: #334155; } .lab.ng { background: #ffedd5; color: #c2410c; }
+.line { margin: 5px 0; font-size: 14.5px; }
+kbd { font-family: Consolas,'D2Coding',monospace; background: #0f172a; color: #fff; border-radius: 4px; padding: 0 6px; font-size: 12.5px; }
+code { font-family: Consolas,'D2Coding',monospace; background: #f1f5f9; border-radius: 4px; padding: 0 4px; font-size: 12.5px; }
+.screen { font-family: Consolas,'D2Coding',monospace; font-size: 12.5px; background: #0f172a; color: #e2e8f0; border-radius: 6px; padding: 6px 10px; margin: 4px 0; white-space: pre-wrap; }
+.blank { display: inline-block; min-width: 70px; border-bottom: 1.5px solid #94a3b8; }
+.qa td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; font-size: 14px; }
+.qa td:first-child { font-weight: 700; width: 34%; }
+.note { color: #64748b; font-size: 13px; }
+@media print { body { background: #fff; } .wrap { padding: 0; } .card, .top { border-color: #cbd5e1; } }
+</style></head>
+<body><div class="wrap">
+<h1>진행 대본 — 로컬 AI로 직접 만들어 보기</h1>
+<p class="sub">진행 화면(<code>01_SESSION_DECK.html</code>) 16장에 맞춘 대본입니다. 파란 상자는 그대로 읽어도 되는 말, <span class="lab do">상급자</span>는 상급자가 할 일, <span class="lab ok">확인</span>은 제대로 됐는지 보는 기준, <span class="lab me">진행자</span>는 같은 시간에 진행자가 뒤에서 할 일입니다. 순서를 한눈에 보려면 <code>00_FLOW.html</code>(순서도).</p>
+
+<div class="top"><table>
+<tr><td>전체 시간</td><td>약 1시간 30분 · ① 맛보기 15분 → ② 직접 만들기 60분 → ③ 비교·정리 15분. 짧으면 지시문 3을 건너뜀</td></tr>
+<tr><td>준비물</td><td>두 노트북(진행자: 제작자용, 상급자: 실습자용 설치됨), 사내 Claude Code 또는 Devin, 이 대본, 지시문 파일 <code>03_SESSION_PROMPTS.txt</code></td></tr>
+<tr><td>화면 공유</td><td><code>01_SESSION_DECK.html</code>을 브라우저로 열고 F11. ←/→로 넘김, <kbd>N</kbd>은 진행자 메모(공유 중에는 꺼 둠)</td></tr>
+<tr><td>미리 밝힐 것</td><td>데이터는 전부 가짜 · 보여 주는 숫자는 집 PC에서 각 1회 · 클라우드 비용은 추정</td></tr>
+</table></div>
+
+<h2 class="part"><b>시작</b><span>1~3장 · 약 10분</span></h2>
+
+<div class="card"><h3><span class="no">1장</span>표지<span class="time">1분</span></h3>
+<div class="say"><p>"오늘은 설명만 듣는 자리가 아니라, 노트북 안에서 도는 작은 AI로 <b>직접 무언가를 만들어 보는</b> 시간입니다. 맛보기 15분, 직접 만들기 1시간, 비교와 정리 15분 순서로 가겠습니다."</p></div>
+<div class="line"><span class="lab me">진행자</span>두 노트북 모두 바탕화면(또는 시작 메뉴)의 '로컬 LLM 실습'을 열어 둡니다.</div></div>
+
+<div class="card"><h3><span class="no">2장</span>오늘의 질문<span class="time">2분</span></h3>
+<div class="say"><p>"오늘 질문은 하나입니다. <b>회사가 AI에 쓰는 비용 중 얼마를 이 노트북 안의 작은 AI로 옮길 수 있을까?</b>"</p>
+<p>"끝날 때쯤이면 직접 지시해서 만든 분류 프로그램과, 그 프로그램이 로컬에서 몇 %를 처리했고 얼마나 맞혔는지 숫자, 그리고 같은 일을 Claude에 시켰을 때와의 비교가 손에 남습니다."</p>
+<p>"먼저 세 가지를 밝혀 두겠습니다. 데이터는 전부 가짜입니다. 미리 보여 드리는 숫자는 제 집 PC에서 한 번씩 잰 값이라 이 노트북은 더 느릴 수 있습니다. 클라우드 비용은 실제로 부르지 않고 계산한 추정입니다."</p></div>
+<div class="line"><span class="lab me">진행자</span>질문이 나오면 "마지막에 숫자로 답하겠습니다"로 넘깁니다.</div></div>
+
+<div class="card"><h3><span class="no">3장</span>개념 세 가지<span class="time">5분</span></h3>
+<div class="say"><p>"<b>첫째, 로컬 AI</b>입니다. 인터넷 서비스가 아니라 이 노트북 안에서 도는 작은 AI입니다. 사용료가 없고 데이터가 밖으로 나가지 않는 대신 작고 느립니다. 1초에 토큰 12~25개, 토큰은 AI가 글을 쓰는 단위로 한글 1~2글자쯤이라, 한 문장 쓰는 데 몇 초씩 걸립니다."</p>
+<p>"<b>둘째, 에이전트</b>입니다. 한 번 답하고 끝나는 챗봇이 아니라, 스스로 다음 행동을 고르고, 도구를 쓰고, 결과를 보고 다시 고르는 프로그램입니다. 오늘 만들 분류기도 '이건 애매하니 큰 AI에게 넘기자'를 스스로 정합니다."</p>
+<p>"<b>셋째, 역할 나누기</b>입니다. 오늘의 핵심입니다. 작은 AI는 계산을 틀리고 형식을 깹니다. 그래서 <b>AI는 판단만 하고, 계산과 검사는 코드가</b> 하게 합니다. 이 규칙만 지키면 작은 AI로도 끝까지 갑니다. 오늘은 이걸 직접 지시하며 만들어 봅니다."</p></div>
+<div class="line note">"토큰이 뭐예요?" → "AI가 글을 쓰는 단위입니다. 1초에 12토큰이면 한 문장에 3~4초. 그래서 오늘 지시문마다 '짧게, 설명은 빼고'를 넣었습니다."</div></div>
+
+<h2 class="part"><b>① 맛보기</b><span>4~6장 · 약 15분 · 완성된 에이전트 돌려 보기</span></h2>
+
+<div class="card"><h3><span class="no">4장</span>준비 점검<span class="time">3분</span></h3>
+<div class="say"><p>"먼저 프로그램이 제대로 깔렸는지 보겠습니다. 바탕화면의 '로컬 LLM 실습'을 열어 주세요. 검은 창에 메뉴가 뜨면 9번, Enter. 다음은 1번, Enter, 그리고 a, Enter입니다."</p></div>
+<div class="line"><span class="lab do">상급자</span><kbd>9</kbd> Enter → <kbd>1</kbd> Enter → <kbd>a</kbd> Enter</div>
+<div class="line"><span class="lab ok">확인</span>"모델 … 맞음", "모두 정상입니다" + 데이터 4종이 각각 1~2초에 "생성 완료". 4B를 안 받았다면 4B만 "없음"은 정상.</div>
+<div class="line"><span class="lab ng">막히면</span>"틀림" → 설치 파일 다시 실행 · 창이 바로 꺼지거나 막힘 → 진행자 노트북 화면 공유로 계속</div>
+<div class="line"><span class="lab me">진행자</span>내 노트북도 <kbd>9</kbd> → <kbd>1</kbd> → <kbd>a</kbd>, 끝나면 <kbd>7</kbd>(속도 측정)을 걸어 둠(몇 분).</div></div>
+
+<div class="card"><h3><span class="no">5장</span>완성된 에이전트 돌려 보기<span class="time">5분</span></h3>
+<div class="say"><p>"이번엔 완성된 AI 에이전트를 돌려 보겠습니다. 상담 문의 20건을 작은 AI가 먼저 분류하고, 애매한 것만 큰 AI와 클라우드로 넘기는 프로그램입니다. 10번, Enter. 그다음 그냥 Enter, 그리고 20, Enter."</p>
+<p>(돌아가는 동안) "숫자가 하나씩 올라가는 게 보이시죠. <b>지금 기다리는 이 시간이 로컬 AI의 비용</b>입니다. Claude라면 몇 초면 끝납니다."</p></div>
+<div class="line"><span class="lab do">상급자</span><kbd>10</kbd> Enter → <kbd>Enter</kbd> → <kbd>20</kbd> Enter (4B가 없으면 두 번째에 <kbd>2</kbd>)</div>
+<div class="line"><span class="lab ok">확인</span><div class="screen">문의 20건 → 2B 17건, 4B 2건, cloud 1건
+로컬에서 끝냄 95.0% / 처리 속도 17.7건/분</div>집 PC 약 1분 10초. 끝나면 브라우저에 결과 화면이 뜸. 건수는 조금씩 다를 수 있음.</div>
+<div class="line"><span class="lab me">진행자</span>내 노트북에서 <kbd>10</kbd> → <kbd>3</kbd>(전부 4B) → <kbd>20</kbd>. 큰 모델만 썼을 때와 비교용.</div></div>
+
+<div class="card"><h3><span class="no">6장</span>결과 읽기<span class="time">5분</span></h3>
+<div class="say"><p>"결과 화면을 보시면 대부분은 작은 AI(2B)가 끝냈고, 애매한 몇 건만 위로 갔습니다. 아래쪽에 전부 클라우드로 보냈을 때와의 예상 비용도 나옵니다."</p>
+<p>"정답과 맞춰 볼게요. 검은 창에서 8번, Enter. 표의 voc 줄을 보시면 <b>유형은 거의 다 맞히는데 긴급도는 절반 정도</b>입니다. 작은 AI는 목록에서 고르기는 잘하지만 미묘한 판단은 약합니다. 이걸 직접 만들어 확인해 보겠습니다."</p></div>
+<div class="line"><span class="lab ok">확인</span><div class="screen">로컬 95.0%, 로컬 정확도 36.8% (유형 100.0%, 감정 79.0%, 긴급도 52.6%)</div>"로컬 정확도"는 세 라벨이 모두 맞은 비율이라 낮음. 라벨별로 볼 것.</div>
+<div class="line"><span class="lab me">진행자</span>내 '전부 4B' 결과를 <kbd>8</kbd>로 열어 "큰 모델은 긴급도가 조금 낫지만 이만큼 더 걸립니다" 한마디.</div></div>
+
+<h2 class="part"><b>② 직접 만들기</b><span>7~12장 · 약 60분 · Claude·Devin에게 지시</span></h2>
+
+<div class="card"><h3><span class="no">7장</span>준비<span class="time">5분</span></h3>
+<div class="say"><p>"이제 방금 본 걸 직접 만들어 보겠습니다. 코드를 직접 쓰시는 게 아니라, Claude(또는 Devin)에게 지시하시면 됩니다. <b>만드는 일은 클라우드 AI가 돕고, 만든 프로그램은 로컬 AI로 돕니다.</b> 이 분담이 오늘의 결론이기도 합니다."</p>
+<p>"준비는 세 가지입니다. 실습 메뉴 검은 창은 닫아 주세요. 같은 통로를 쓰거든요. 제가 보내 드린 지시문 파일을 메모장으로 열어 주시고, AI 도구에서 LocalLLMLab 폴더를 열어 주세요. 그리고 지시문 0번을 복사해서 붙여 넣으시면 됩니다."</p></div>
+<div class="line"><span class="lab me">진행자</span><code>03_SESSION_PROMPTS.txt</code>를 메신저로 먼저 보냄.</div>
+<div class="line"><span class="lab ok">확인</span>AI가 규칙(my_lab 폴더에만, pip 금지, 정답 폴더 읽지 않기)을 알겠다고 답함.</div>
+<div class="line"><span class="lab ng">막히면</span>폴더 위치 → 보통 <code>C:\Users\(이름)\LocalLLMLab</code> · 파일을 못 받으면 지시문을 하나씩 메신저로</div>
+<div class="line note">이제부터는 상급자 화면을 함께 봅니다. 막혀도 답을 바로 주지 말고 "오류 메시지를 그대로 AI에게 붙여 넣어 보세요"라고 유도합니다.</div></div>
+
+<div class="card"><h3><span class="no">8장</span>지시문 1 · 로컬 AI 켜고 말 걸기<span class="time">10~15분</span></h3>
+<div class="say"><p>"지시문 1번을 붙여 넣어 보세요. AI가 파일을 만들고 실행해도 되냐고 물으면 허용해 주시면 됩니다."</p>
+<p>(대답이 나오면) "방금 <b>직접 지시해서 만든 코드</b>로, 인터넷 없이 <b>이 노트북의 AI</b>가 대답했습니다. 2B와 4B의 시간 차이도 보이시죠."</p></div>
+<div class="line"><span class="lab ok">확인</span><code>my_lab\llm.py</code> 생성, 2B·4B가 각각 한국어 두 문장 + 시간. 집 PC 기준 2B 2~3초, 4B 5~6초.</div>
+<div class="line"><span class="lab ng">막히면</span>"연결 실패·포트 사용 중" → 검은 창 닫고 "이전 서버 끄고 다시" · 15분 넘으면 "<code>llm_lab\core\llm.py</code> 참고해서 고쳐 줘"</div>
+<div class="line"><span class="lab me">진행자</span>내 노트북에서 <kbd>4</kbd>(대시보드) → <code>cs_tickets</code> → <b>2B 번호</b>(Enter만 누르면 4B). 마지막에 "이런 것도 된다" 예시.</div></div>
+
+<div class="card"><h3><span class="no">9장</span>지시문 2 · 작은 AI로 20건 분류<span class="time">15분</span></h3>
+<div class="say"><p>"지시문 2번입니다. 상담 문의 20건에 유형, 감정, 긴급도를 붙이게 합니다. 핵심은 <b>AI에게 자유롭게 쓰게 하지 않고 목록에서만 고르게</b> 하는 겁니다. 그러면 작은 AI도 형식을 지킵니다."</p></div>
+<div class="line"><span class="lab ok">확인</span><code>my_lab\out\classified.csv</code>에 20줄, 라벨은 목록 안의 값만, 1건당 평균 시간 출력(집 PC 약 3초).</div>
+<div class="line"><span class="lab ng">막히면</span>목록 밖 라벨 → "JSON 스키마 enum으로 묶어 줘" · 엑셀 한글 깨짐 → "utf-8-sig로 저장해 줘"</div>
+<div class="line note">시간이 빠듯하면 10장(지시문 3)을 건너뛰고 11장(지시문 4)으로.</div></div>
+
+<div class="card"><h3><span class="no">10장</span>지시문 3 · 애매한 건만 위로<span class="time">15분</span></h3>
+<div class="say"><p>"지시문 3번입니다. 애매한 글만 큰 AI에게 다시 묻게 합니다. 여기서 '애매함'은 AI가 아니라 <b>코드 규칙</b>이 정합니다. 서로 다른 유형의 단서가 두 개 이상 섞여 있으면 애매하다고 보는 거죠."</p>
+<p>"이게 <b>비용 절감의 핵심 구조</b>입니다. 쉬운 건 작은 AI가 끝내고, 애매한 것만 위로 보냅니다."</p></div>
+<div class="line"><span class="lab ok">확인</span>classified.csv에 '정한 단계' 열, <code>report.html</code>에 2B가 대부분·4B와 클라우드는 몇 건, 로컬에서 끝낸 비율.</div>
+<div class="line note">"AI에게 확신이 몇 점이냐고 물어서 넘기면 안 되나요?" → "해 봤는데 작은 AI의 확신 점수는 정답 여부와 관계가 없었습니다. 그래서 코드 규칙을 씁니다."</div>
+<div class="line"><span class="lab me">진행자</span>받아 적기: 로컬에서 끝낸 비율 <span class="blank"></span> %</div></div>
+
+<div class="card"><h3><span class="no">11장</span>지시문 4 · 채점<span class="time">10분</span></h3>
+<div class="say"><p>"지시문 4번으로 정답과 맞춰 보겠습니다. 채점 스크립트만 정답을 읽게 했습니다. 프로그램이 정답을 미리 보면 안 되니까요."</p>
+<p>(결과가 나오면) "<b>유형은 잘 맞히는데 긴급도는 약합니다.</b> 이게 작은 AI의 한계입니다. 정해진 목록에서 고르는 일은 로컬로, 미묘한 판단은 클라우드나 규칙으로 가면 됩니다."</p></div>
+<div class="line"><span class="lab ok">확인</span>유형이 가장 높고 긴급도가 가장 낮으면 제대로 된 것. 참고(완성 예시 2B 200건): 유형 93%, 감정 70%, 긴급도 34%. 20건이라 들쭉날쭉할 수 있음.</div>
+<div class="line"><span class="lab me">진행자</span>받아 적기: 유형 <span class="blank"></span> % · 감정 <span class="blank"></span> % · 긴급도 <span class="blank"></span> % · 20건 시간 <span class="blank"></span></div></div>
+
+<div class="card"><h3><span class="no">12장</span>지시문 5 · 하고 싶은 걸 직접 지시<span class="time">10~20분</span></h3>
+<div class="say"><p>"이제 해 보고 싶은 걸 직접 지시해 보세요. 막막하시면 지시문 5번의 예시, 예를 들어 '긴급도를 코드 규칙으로 고치고 전후 비교'를 그대로 써도 됩니다."</p>
+<p>"작은 AI에게 지시하는 요령은 세 가지입니다. <b>답은 짧게, 고를 값은 목록으로, 계산과 검사는 코드가.</b> 이 요령은 Claude 같은 큰 AI에게 일을 시킬 때도 그대로 통합니다."</p></div>
+<div class="line"><span class="lab me">진행자</span>시간을 보며 "마지막 하나만 더"로 정리 신호. 사내 Claude 채팅 창을 열고, <code>voc.csv</code>를 메모장으로 열어 첫 21줄을 복사해 둠.</div></div>
+
+<h2 class="part"><b>③ 비교·정리</b><span>13~15장 · 약 15분</span></h2>
+
+<div class="card"><h3><span class="no">13장</span>같은 20건을 Claude와 비교<span class="time">10분</span></h3>
+<div class="say"><p>"마지막으로 같은 20건을 클라우드 AI, Claude에게도 맡겨 보겠습니다. 제가 Claude 답을 보내 드리면 claude_20.csv로 저장하시고, AI 도구에 '이것도 채점해서 내 결과와 나란히 비교해 줘'라고 하시면 됩니다."</p>
+<p>(표가 채워지면) "<b>정확도 차이만큼이 클라우드의 값</b>이고, 로컬이 비슷하게 맞힌 부분이 <b>옮길 수 있는 부분</b>입니다."</p></div>
+<div class="line"><span class="lab me">진행자</span>① 사내 Claude에 지시문 6 + 21줄을 붙여 넣고 <b>시간 재기</b> ② 설명이 섞이면 "CSV만 다시" ③ 받은 CSV를 상급자에게 메신저로</div>
+<div class="line"><span class="lab ng">막히면</span>형식이 달라 채점 실패 → "열 이름을 문의번호,유형,감정,긴급도로 맞춰 줘"</div></div>
+
+<div class="card"><h3><span class="no">14장</span>오늘 본 것<span class="time">3분</span></h3>
+<div class="say"><p>"정리하면, 작은 로컬 AI는 <b>정해진 목록에서 고르기</b>는 잘합니다. 제 집 PC에서 200건을 돌렸을 때 로컬이 91.5%를 끝냈고 그때 유형 정확도가 97%였습니다. 오늘 이 노트북에서는 ○%였죠."</p>
+<p>"반대로 <b>미묘한 판단, 스스로 조사하기, 숫자 예측</b>은 약합니다. 그리고 프로그램을 만드는 일 자체는 오늘도 Claude가 했습니다."</p></div>
+<div class="line"><span class="lab me">진행자</span>10·11·13장에서 받아 적은 숫자를 화면 숫자 옆에 말로 붙임.</div></div>
+
+<div class="card"><h3><span class="no">15장</span>비용 판단<span class="time">2분</span></h3>
+<div class="say"><p>"그래서 결론은 <b>'전부 대체'가 아니라 '덜 보내기'</b>입니다. 만드는 일은 클라우드 AI가, 매일 반복하는 대량 분류는 로컬 AI가 먼저, 애매한 것만 클라우드로. 제 집 PC 기준으로는 전부 클라우드로 보낼 때보다 예상 비용이 약 91% 적었습니다. 실제 업무 데이터와 이 노트북으로 다시 재야 확정됩니다."</p></div>
+<div class="line"><span class="lab me">진행자</span>끝난 뒤 내 노트북에서 <kbd>8</kbd>(채점표) → <kbd>11</kbd>(이 노트북 숫자로 슬라이드 다시 만들기) → 요약 메일.</div></div>
+
+<div class="card"><h3><span class="no">16장</span>부록 · 막혔을 때<span class="time">필요할 때</span></h3>
+<div class="line">화면에 띄워 둔 채 해당 줄을 읽어 주면 됩니다. 시간이 모자라면: 지시문 3 건너뛰기 → 4(채점) → 13장(비교) → 15장(결론).</div></div>
+
+<h2 class="part"><b>예상 질문</b><span>답은 짧게</span></h2>
+<div class="card"><table class="qa">
+<tr><td>그래서 얼마 아끼나요?</td><td>"업무에 따라 다릅니다. 대량 분류는 9할을 로컬이 처리했지만, 조사·판단·숫자 일은 못 옮깁니다. 업무별 사용량을 알면 실제 금액을 계산할 수 있습니다."</td></tr>
+<tr><td>노트북으로 충분한가요?</td><td>"한 사람이 한 건씩 돌리는 수준입니다. 여럿이 쓰거나 밤새 대량으로 돌리려면 서버가 필요하고, 그건 다음 검토 대상입니다."</td></tr>
+<tr><td>정확도는 믿을 만한가요?</td><td>"목록에서 고르는 일은 90%대였습니다. 대신 AI가 스스로 말하는 확신은 믿을 수 없어서, 코드 규칙으로 애매한 건을 걸러 큰 AI나 사람에게 넘깁니다."</td></tr>
+<tr><td>보안은요?</td><td>"로컬 AI는 데이터가 노트북 밖으로 안 나갑니다. 다만 실제 업무 데이터에 쓰려면 보안 검토가 먼저입니다."</td></tr>
+<tr><td>이건 누가 만들었나요?</td><td>"Claude로 만들었습니다. 만드는 건 클라우드 AI, 매일 돌리는 건 로컬. 그 분담이 오늘의 결론입니다."</td></tr>
+<tr><td>더 큰 모델을 쓰면요?</td><td>"4B가 2B보다 늘 낫지는 않았고 느렸습니다. 일의 종류를 고르는 게 먼저입니다."</td></tr>
+</table></div>
+<p class="note">숫자 예시는 집 PC(Ryzen 7 5800X, CPU만) 측정값입니다. 상세: <code>07_SCOREBOARD.md</code>, <code>07_VOC_ROUTER.md</code>.</p>
+</div></body></html>
