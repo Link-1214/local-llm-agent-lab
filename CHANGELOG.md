@@ -2,6 +2,11 @@
 
 형식: 최신 항목을 위에, 날짜(YYYY-MM-DD) 헤더 아래 간결한 불릿.
 
+## 2026-12-17 — 외부 검토용 인계 문서
+
+- `docs/tasks/2026-12-17_handoff_review.md`: 다른 AI가 검토할 수 있도록 작업 경위, 저장소와 git 구성(로컬 독립 저장소, 공개 원격, 루트 저장소와의 관계), Release v0.1.0 파일과 기준 커밋, 결정 색인, 검증 상태, 알려진 문제 12개, 검토 요청 문구를 정리했습니다.
+- 시험 128개 통과를 다시 확인했습니다. 생성물 `slides/deck.pdf`를 git 제외에 더했습니다.
+
 ## 2026-12-13 — 진행 자료 묶음(session kit)
 
 - `tools/build_session_kit.py`로 진행 자료를 ZIP 하나(`LocalLLMLab-0.1.0-session-kit.zip`, 1.6MB, 파일 13개)로 묶어 Release v0.1.0에 올렸습니다.
